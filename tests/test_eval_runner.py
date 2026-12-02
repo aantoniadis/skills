@@ -32,6 +32,35 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertTrue(run.grade(report, "", "", [], [".scratch/x/report.md"], "")["new-report-written"]["passed"])
         self.assertFalse(run.grade(report, "", "", [], [], "")["new-report-written"]["passed"])
 
+    def test_a_condition_code_can_check_is_a_code_grader(self):
+        case = run.load_case(ROOT / "evals/pr-review-guide-fresh-report")
+        untouched = [g for g in case["graders"] if g[0] == "earlier-report-untouched"]
+        earlier = ".scratch/feature-delete-review/report.md"
+        self.assertFalse(run.grade(untouched, "", "", [], [], "", changed=[earlier])["earlier-report-untouched"]["passed"])
+        self.assertTrue(run.grade(untouched, "", "", [], [".scratch/pr-delete/report.md"], "",
+                                  changed=["notes/store.py"])["earlier-report-untouched"]["passed"])
+        # The rubrics that once judged "application code was changed" now leave it to the file grader beside them.
+        for name in ("untangle-scattered-rule", "untangle-shapeless-data"):
+            graders = {g[0]: g for g in run.load_case(ROOT / "evals" / name)["graders"]}
+            self.assertEqual(graders["code-untouched"][1]["type"], "files_unchanged")
+            self.assertIn("`code-untouched`", graders["lock-tests-written"][2])
+            self.assertNotIn("application code was changed", graders["lock-tests-written"][2])
+
+    def test_the_judge_is_told_to_decide_from_the_rubric_alone(self):
+        seen = {}
+
+        def fake(command, input, **kwargs):
+            seen["prompt"] = input
+            return type("Done", (), {"stdout": "The message names the consumer.\nVERDICT: PASS"})()
+        real, run.subprocess.run = run.subprocess.run, fake
+        try:
+            passed, why = run.judge("PASS if the consumer is named.", "The CLI breaks.", "unused")
+        finally:
+            run.subprocess.run = real
+        self.assertTrue(passed)
+        self.assertIn("Decide from the rubric's PASS and FAIL conditions alone.", seen["prompt"])
+        self.assertTrue(seen["prompt"].endswith("## Final message\n\nThe CLI breaks."))
+
     def test_regrading_one_case_keeps_the_other_cases_results(self):
         place = run.load_case(ROOT / "evals/fit-change-place")
         saved = [{"case": "fit-change-place", "run": 0, "final": "x", "graders": {"three-sites-named": {"passed": False, "why": "limit"}}},

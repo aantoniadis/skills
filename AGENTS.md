@@ -36,6 +36,10 @@ Check each before a skill change ships:
   `--regrade` re-judges saved outputs after a rubric edit. Use it rather than
   `claude plugin eval`, which runs shell commands read-only and without `git`,
   which these skills need for probes, worktrees, and reports.
+- Graders: an `llm` rubric judges the final message for meaning that only a
+  reader can judge. A condition that code can check is a `regex`, `tool_used`,
+  `file_exists`, or `files_unchanged` grader. A rubric that touches such a
+  condition names that grader and leaves the condition out of its verdict.
 
 
 ## Shipping

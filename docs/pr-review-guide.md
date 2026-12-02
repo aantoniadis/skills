@@ -7,8 +7,10 @@ or fix.
 
 ## How it works
 
-1. **Pin the snapshot and use the requested depth.** Record the head SHA,
-   comparison base, and observed base tip separately. A kickoff round asks only the choices
+1. **Pin the snapshot and use the requested depth.** `pin_review.py` prints
+   the head SHA, the merge base, the observed base tip, and the changed files;
+   `render_page.py --check --review` refuses a report whose file list leaves
+   one of those files out. A kickoff round asks only the choices
    the prompt leaves open: familiarity, HTML or text, full review or overview,
    search for bugs with one read or a thorough search; text, a full guide, and a one-read search are the recommendations,
    and "go" takes them. An overview-only request gets a

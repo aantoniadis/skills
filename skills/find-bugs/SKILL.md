@@ -16,7 +16,7 @@ One read of a change finds part of what repeated reads find: on the same pins, s
 
 ## 1. Pin the scope
 
-Record the repository root, head SHA and comparison base for a PR, or head and merge-base for a branch. State relevant dependency and deployment conditions. Reuse the caller's pins and agreed requirements. A caller can supply a **feature scope** in place of a diff: a head plus a commit set or traced files and symbols, with an optional base; read that scope as the changed source. Without a base, probes observe the head only, and every finding's origin is **no base pinned**. Ask only when missing scope or intent changes the result.
+Record the repository root, head SHA and comparison base for a PR, or head and merge-base for a branch. From a checkout that holds both commits, `python3 <package>/skills/pin_review.py --repo <checkout> --head <ref> --base <ref>` prints them with the changed files. State relevant dependency and deployment conditions. Reuse the caller's pins and agreed requirements. A caller can supply a **feature scope** in place of a diff: a head plus a commit set or traced files and symbols, with an optional base; read that scope as the changed source. Without a base, probes observe the head only, and every finding's origin is **no base pinned**. Ask only when missing scope or intent changes the result.
 
 For a working-tree review, state whether the comparison includes staged, unstaged, and untracked files, and leave the investigation location out of it. Retain the selected diff and [capture the inspected files](../EVIDENCE.md#capture-a-local-snapshot); a commit link does not support dirty bytes. Recheck affected findings if the source changes during investigation; report the snapshot actually reviewed.
 

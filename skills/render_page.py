@@ -1653,10 +1653,10 @@ def check_bug_probes(document, bugs, rows):
         raise ValueError("Verification: a source-only search with no bugs found uses Source inspected in Bug probes.")
 
 
-def check_review(source, note):
+def check_review(source, note, repo=None):
     """The final review contract; presence and vocabulary are not proof of investigation.
     Raises every failure at once (Failures)."""
-    raise_all(review_problems(source, note))
+    raise_all(review_problems(source, note, repo))
 
 
 def opening_gap(source, kind):
@@ -1697,8 +1697,64 @@ def anchor_gaps(document, kind):
     return ids, ([f"{kind} headings need distinct names for stable anchors."] if len(ids) != len(set(ids)) else [])
 
 
-def review_problems(source, note):
-    """Every failure of the review contract, in reading order; empty when the review passes."""
+def named_files(section):
+    """What a parsed section or list item names: file paths (a pinned link, a relative link, or a code span), and
+    directories (a code span that ends in '/')."""
+    files, directories = set(), set()
+    for anchor in section.find_all("a", href=True):
+        cited, url = source_peek.citation(anchor["href"]), urlsplit(anchor["href"])
+        if cited:
+            files.add(cited.path)
+        elif not url.scheme and not url.netloc and url.path:
+            files.add(os.path.normpath(unquote(url.path)))
+    for code in section.find_all("code"):
+        text = code.get_text().strip()
+        (directories if text.endswith("/") else files).add(text)
+    return files, directories
+
+
+def changed_file_gaps(front, bodies, repo):
+    """Problems when the report's file list differs from the files git lists between the front matter's base and
+    head: a changed file the list leaves out, or one the reading plan puts under two lenses. The list is the
+    Reading plan when the report has one, else Changed files in the record. Without base and head there is nothing
+    to compare; when git cannot compare them, say so on stderr and pass."""
+    if not ("base" in front and "head" in front):
+        return []
+    root = source_peek.repository_root(repo)
+    commits = [source_peek.resolve(root, front[key]) for key in ("base", "head")] if root else []
+    changed = source_peek.changes(root, *commits) if commits and all(commits) else None
+    if changed is None:
+        reason = source_peek.NO_REPOSITORY if root is None else source_peek.NO_COMMIT
+        print(f"Changed files not compared with git ({reason}).", file=sys.stderr)
+        return []
+    changed = [path for _, path, _ in changed]
+    plan = "Reading plan" in bodies
+    name = "Reading plan" if plan else "Changed files"
+    body = bodies["Reading plan"] if plan else dict(markdown_sections(bodies["Evidence and record"], 3)).get(name, "")
+    section = parse(MARKDOWN.render(body))
+    files, directories = named_files(section)
+    problems = []
+    missing = [path for path in changed if path not in files and not any(path.startswith(d) for d in directories)]
+    if missing:
+        shown = ", ".join(missing[:10]) + (f", and {len(missing) - 10} more" if len(missing) > 10 else "")
+        problems.append(f"{name} leaves out {len(missing)} of the {len(changed)} files that differ between base and head: "
+                        f"{shown}. Name each file by a pinned link, or a group by its directory in a code span that ends in '/'.")
+    if plan:
+        depths = {}
+        for item in section.select("ul > li"):
+            depth = item.find("strong")
+            if depth is not None and depth.get_text(strip=True) in READING_DEPTHS:
+                for path in named_files(item)[0]:
+                    depths.setdefault(path, set()).add(depth.get_text(strip=True))
+        for path in changed:
+            if len(depths.get(path, ())) > 1:
+                problems.append(f"Reading plan names {path} under {' and '.join(sorted(depths[path]))}; put each changed file under one lens.")
+    return problems
+
+
+def review_problems(source, note, repo=None):
+    """Every failure of the review contract, in reading order; empty when the review passes.
+    repo: the checkout that holds the front matter's base and head (default: the note's directory)."""
     problems = []
     front, source = split_front_matter(source)
     keep(problems, check_front_matter, front, review=True, kind="pr-review-guide")
@@ -1724,6 +1780,7 @@ def review_problems(source, note):
     for name in ("Questions for the author", "Reading plan"):
         if name in bodies and (names.count(name) != 1 or not bodies[name].strip()):
             problems.append(f"Review requires one nonempty '## {name}' section; state none when appropriate.")
+    problems += changed_file_gaps(front, bodies, repo or note.parent)
     problems += opening_gap(source, "Review")
     before = len(problems)
     keep(problems, check_bug_cards, source, note)
@@ -2314,7 +2371,7 @@ def main():
         if args.sync_labels:
             source = with_label_key(source)
         if args.review:
-            problems += review_problems(with_front_matter(original, source), note)
+            problems += review_problems(with_front_matter(original, source), note, args.repo)
         if args.acceptance:
             problems += acceptance_problems(with_front_matter(original, source), note)
         output = note.with_suffix(".html")

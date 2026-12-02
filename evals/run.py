@@ -13,7 +13,8 @@ machine. Run it only on this repository's own plugin and cases.
 Graders: regex (target last_message | trace), tool_used (tool, input_match, min, max),
 file_exists (path glob over files the run created), files_unchanged (match: a regex over
 the relative paths of files the scaffold created; fails when one changed or vanished),
-llm (body is the rubric; judged once by --judge-model). Here "trace" is what the agent wrote and ran (assistant text
+llm (body is the rubric; judged once by --judge-model, on the final message alone, so a condition that code can
+check belongs in one of the other types). Here "trace" is what the agent wrote and ran (assistant text
 and tool inputs), never tool results, so text it only read cannot match.
 """
 import argparse
@@ -84,8 +85,11 @@ def parse_stream(path):
 
 
 def judge(rubric, final, model):
-    prompt = ("Grade an AI agent's final message against a rubric. Give one or two sentences of reason, then end "
-              "with a last line that is exactly VERDICT: PASS or VERDICT: FAIL.\n\n## Rubric\n\n" + rubric
+    prompt = ("Grade an AI agent's final message against a rubric. Decide from the rubric's PASS and FAIL conditions "
+              "alone. The rest of the run is graded elsewhere: code checks the message's format, the files written or "
+              "changed, and the commands run, and other rubrics judge the other findings. Give one or two sentences "
+              "of reason, then end with a last line that is exactly VERDICT: PASS or VERDICT: FAIL."
+              "\n\n## Rubric\n\n" + rubric
               + "\n\n## Final message\n\n" + final)
     out = subprocess.run(["claude", "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
                           "--max-turns", "1", "--settings", '{"disableAllHooks":true}'],

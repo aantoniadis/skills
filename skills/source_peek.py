@@ -100,8 +100,24 @@ def repository_root(start):
 
 def resolve(repo, revision):
     """The full commit SHA for a revision, or None when the clone lacks it."""
-    result = git(repo, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}")
+    result = git(repo, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{revision}^{{commit}}")
     return result.stdout.decode().strip() if result.returncode == 0 else None
+
+
+def changes(repo, base, head):
+    """The files that differ between two commits, as (status letter, path, old path or None) in path order. A rename
+    or a copy is one entry under its new path, as GitHub lists it. None when git cannot compare the two commits."""
+    result = git(repo, "diff", "--name-status", "-z", "-M", "--no-ext-diff", base, head, "--")
+    if result.returncode != 0:
+        return None
+    fields = result.stdout.decode("utf-8", errors="replace").split("\0")[:-1]
+    found, index = [], 0
+    while index < len(fields):
+        status = fields[index][:1]
+        renamed = status in "RC"
+        found.append((status, fields[index + 1 + renamed], fields[index + 1] if renamed else None))
+        index += 2 + renamed
+    return found
 
 
 def blob(repo, commit, path):

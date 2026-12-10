@@ -468,5 +468,107 @@ class ReviewReportTests(unittest.TestCase):
             page.check_review_tables(source, str(soup))
 
 
+class ChangedFileCoverageTests(unittest.TestCase):
+    """--check --review compares the report's file list with the files git lists between base and head."""
+    LISTED = '[source.py](source.py): counter inspected; caller not inspected.'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name) / "repo"
+        self.repo.mkdir()
+        self.git("init", "-q")
+        for name, text in (("counter.py", "def count(entries):\n    return len(entries)\n"), ("old_name.py", "kept = 1\n" * 20),
+                           ("gone.py", "gone = 1\n")):
+            (self.repo / name).write_text(text)
+        self.base = self.commit("base")
+        (self.repo / "counter.py").write_text("def count(entries):\n    return len(set(entries))\n")
+        (self.repo / "added file.py").write_text("added = 1\n")
+        self.git("mv", "old_name.py", "new_name.py")
+        self.git("rm", "-q", "gone.py")
+        (self.repo / "dist").mkdir()
+        for name in ("a.js", "b.js"):
+            (self.repo / "dist" / name).write_text("generated\n")
+        self.head = self.commit("head")
+        self.note = Path(self.tmp.name) / "notes" / "report.md"  # outside the checkout, as --repo allows
+        self.note.parent.mkdir()
+        (self.note.parent / "source.py").write_text("def count(entries):\n    return len(set(entries))\n")
+        (self.note.parent / "intent.md").write_text("Count every entry\n")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                               "-c", "commit.gpgsign=false", *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-qm", message)
+        return self.git("rev-parse", "HEAD")
+
+    def report(self, files, plan=None):
+        body = REPORT.replace(self.LISTED, files)
+        if plan is not None:
+            body = body.replace("### Changed files", "### Inventory").replace("## Behavior changes", f"## Reading plan\n\n{plan}\n\n## Behavior changes")
+        return f"---\nkind: pr-review-guide\nbase: {self.base}\nhead: {self.head}\nrepository: acme/widgets\n---\n{body}"
+
+    def pinned(self, path, commit=None):
+        return f"[{path}](https://github.com/acme/widgets/blob/{commit or self.head}/{path.replace(' ', '%20')})"
+
+    def problems(self, source):
+        return [p for p in page.review_problems(source, self.note, self.repo) if "files that differ" in p or "Reading plan names" in p]
+
+    def every_file(self):
+        return (f"{self.pinned('counter.py')} read; `added file.py` read; {self.pinned('new_name.py')} renamed only; "
+                f"{self.pinned('gone.py', self.base)} deleted; `dist/` generated output, not read.")
+
+    def test_a_list_that_names_every_changed_file_passes(self):
+        self.assertEqual(self.problems(self.report(self.every_file())), [])
+
+    def test_a_left_out_file_is_named_and_a_rename_counts_under_its_new_path(self):
+        found = self.problems(self.report(f"{self.pinned('counter.py')} read; `old_name.py` renamed; `dist/a.js` generated."))
+        self.assertEqual(len(found), 1)
+        self.assertIn("Changed files leaves out 4 of the 6 files", found[0])
+        for path in ("added file.py", "dist/b.js", "gone.py", "new_name.py"):
+            self.assertIn(path, found[0])
+        self.assertNotIn("old_name.py", found[0])
+        self.assertNotIn("counter.py", found[0])
+
+    def test_the_reading_plan_replaces_the_record_list_and_keeps_each_file_under_one_depth(self):
+        plan = (f"- **Read** the counter: {self.pinned('counter.py')} `added file.py`\n"
+                f"- **Skim** the rename: {self.pinned('new_name.py')} {self.pinned('gone.py', self.base)}\n"
+                "- **Skip** generated output, rebuilt by the release job: `dist/`")
+        self.assertEqual(self.problems(self.report(self.LISTED, plan)), [])
+        found = self.problems(self.report(self.LISTED, plan.replace("`dist/`", f"`dist/` {self.pinned('counter.py')}")))
+        self.assertEqual(found, ["Reading plan names counter.py under Read and Skip; put each changed file under one lens."])
+        found = self.problems(self.report(self.every_file(), plan.replace(" `added file.py`", "")))
+        self.assertEqual(len(found), 1)
+        self.assertIn("Reading plan leaves out 1 of the 6 files", found[0])
+
+    def test_without_the_commits_the_check_says_so_and_passes(self):
+        for repo, reason in ((self.note.parent, "no git repository to read"), (self.repo, "commit not in the local clone")):
+            source = self.report(self.LISTED) if repo != self.repo else self.report(self.LISTED).replace(self.head, "c" * 40)
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(self.problems_at(source, repo), [])
+            self.assertIn(f"Changed files not compared with git ({reason}).", stderr.getvalue())
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            page.check_review(REPORT, self.note, self.repo)  # no base and head: nothing to compare, nothing to say
+        self.assertEqual(stderr.getvalue(), "")
+
+    def problems_at(self, source, repo):
+        return [p for p in page.review_problems(source, self.note, repo) if "files that differ" in p]
+
+    def test_cli_takes_the_checkout_from_repo(self):
+        command = [sys.executable, str(ROOT / "skills/render_page.py"), str(self.note), "--check", "--review",
+                   "--sync-labels", "--markdown-only", "--repo", str(self.repo)]
+        self.note.write_text(self.report(self.every_file()))
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.note.write_text(self.report(self.every_file().replace("`dist/`", "`build/`")))
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Changed files leaves out 2 of the 6 files that differ between base and head: dist/a.js, dist/b.js.", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

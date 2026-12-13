@@ -145,8 +145,9 @@ def main():
         tracked = set(git(args.repo, "ls-files").splitlines())
         in_scope = set(git(args.repo, "ls-files", "--", *args.paths).splitlines()) if args.paths else tracked
         if args.functions:
-            log = git(args.repo, *FUNCTION_GIT, "log", f"--since={args.since}", "--no-merges", "--format=@%H", "-p", "-U0",
-                      "--no-color", "--no-ext-diff", "--", *args.paths)
+            # --full-diff: the whole patch of each commit that touches the paths, so a partner outside them is seen.
+            log = git(args.repo, *FUNCTION_GIT, "log", f"--since={args.since}", "--no-merges", "--format=@%H", "-p", "-U0", "--full-diff",
+                      "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "--", *args.paths)
         else:
             log = git(args.repo, "log", f"--since={args.since}", "--no-merges", "--format=@%H", "--name-only")
         edges = read_edges(args.edges) if args.edges else None

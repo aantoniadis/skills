@@ -98,7 +98,7 @@ def main(argv=None):
     parser.add_argument("--repo", default=".")
     args = parser.parse_args(argv)
     try:
-        diff = git(args.repo, "diff", "--unified=0", "--no-color", f"{args.base}..{args.head}")
+        diff = git(args.repo, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", f"{args.base}..{args.head}")
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
     print(report(leads(diff)))

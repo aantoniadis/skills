@@ -49,7 +49,14 @@ def pin(repo, head, base):
         raise ValueError(f"git could not compare {merge_base} with {commits['head']} in {root}.")
     checked_out = source_peek.resolve(root, "HEAD")
     status = source_peek.git(root, "status", "--porcelain", "-z")
-    paths = len([entry for entry in status.stdout.split(b"\0") if entry]) if status.returncode == 0 else None
+    paths = None
+    if status.returncode == 0:
+        fields, paths, index = status.stdout.split(b"\0"), 0, 0
+        while index < len(fields):
+            if fields[index]:
+                paths += 1
+                index += bool(set(fields[index][:2]) & set(b"RC"))  # a rename or a copy carries its old path as one more field
+            index += 1
     lines = [f"head: {commits['head']}",
              f"base: {merge_base}",
              f"base-tip: {commits['base']} ({base})",

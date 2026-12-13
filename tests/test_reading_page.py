@@ -338,6 +338,8 @@ A parse error becomes a 400 response, and the endpoint never runs. Observed with
     named = "# N\n\n## Answers\n\nThe bucket is `S3`; see [line 2](g.md#L2) and https://x.test/P9.\n"
     assert page.name_gaps(named) == [], page.name_gaps(named)
     assert [gap[1] for gap in page.name_gaps(named + "\nD1 is agreed, and see F2.\n")] == ["D1", "F2"]
+    # A ``` line inside a ```` fence neither opens nor closes one: D1 is code, F2 after the fence is prose.
+    assert [gap[1] for gap in page.name_gaps(named + "\n````markdown\n```text\nD1 is code.\n````\n\nSee F2.\n")] == ["F2"]
     # Cloudflare R2, AWS S3, and Backblaze B2 are product names, not IDs; other ID-shaped names go in code spans.
     products = "# N\n\n## Answers\n\nThe probe uploaded the file to R2, then to AWS S3 and Backblaze B2.\n"
     assert page.name_gaps(products) == [], page.name_gaps(products)

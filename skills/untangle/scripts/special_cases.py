@@ -126,7 +126,7 @@ def main():
         files = git(args.repo, "ls-files", "--", *args.paths).splitlines()
         if args.base:
             revisions = [args.base, args.head] if args.head else [args.base]
-            added = added_lines(git(args.repo, "diff", "-U0", "--no-color", "--no-ext-diff", *revisions, "--", *args.paths))
+            added = added_lines(git(args.repo, "diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", *revisions, "--", *args.paths))
             if args.head:
                 files = git(args.repo, "ls-tree", "-r", "--name-only", args.head, "--", *args.paths).splitlines()
             else:  # a file Git does not track yet is added as a whole

@@ -126,7 +126,7 @@ when its check passes, not when a pattern is present.
    - a function with an effect is named for the effect;
    - a boolean is named as a question, such as `is_expired`.
 
-   *Check:* read each name, then its body and its callers. Three signs:
+   *Check:* read each name, then its body and its callers. Four signs:
    - the name says less than the body does, such as a `get_` that writes or
      a `validate` that corrects;
    - the name describes the mechanism, not the purpose, such as

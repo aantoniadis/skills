@@ -51,7 +51,8 @@ def git(repo, *args):
 def copy_local_changes(root, worktree, skip):
     """Apply the checkout's tracked edits to the worktree and copy its untracked files, except those under `skip`."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-    patch = subprocess.run(["git", "-C", root, "diff", "HEAD", "--binary"], env=env, capture_output=True)
+    patch = subprocess.run(["git", "-C", root, "diff", "HEAD", "--binary", "--no-ext-diff", "--no-textconv", "--no-color",
+                            "--src-prefix=a/", "--dst-prefix=b/"], env=env, capture_output=True)
     if patch.returncode:
         raise ValueError(patch.stderr.decode(errors="replace").strip())
     if patch.stdout:

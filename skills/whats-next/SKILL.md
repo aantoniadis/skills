@@ -47,7 +47,10 @@ context window: a new session in the host, or its clear command.
 | A PR the user did not write and has to review | `pr-review-guide`, with the PR URL | A new session, without the author's context |
 | An epic, tickets, or a spec, and a delivered head or an integration branch | `check-acceptance`, with the sources and the head | A new session on the delivered head |
 | An acceptance report with Partial or Unmet rows, or bug cards | `plan-change` for a missing decision, Matt's `implement` per gap, `fix-bug` per bug card, each with the report path | A new session per handoff |
-| A feature branch ahead of the default branch, and no PR | `find-bugs` on the branch against the default branch, then HumanLayer's `visual-pr` | The implementing session, or a new one checked out on the branch |
+| A change card from a check, and commits since its head | `fit-change` on the same branch, which re-checks against the card | The implementing session, or a new one checked out on the branch |
+| A change card with an open decision: a reshape-or-patch choice, a corner-case card, a failure question, or a decision of a check | `fit-change` on the same change, with the answers | The session that wrote the card, or a new one; the card holds the earlier answers |
+| A change card with a settled placement, and no commits for it | Matt's `implement`, with the placement in the command, or a direct implementation scoped by it | The implementing session |
+| A feature branch ahead of the default branch, and no PR | `find-bugs` and the `fit-change` check on the branch against the default branch, then HumanLayer's `visual-pr` | The implementing session, or a new one checked out on the branch |
 | Tickets with blocking edges, and no commits for them yet | Matt's `implement` per unblocked ticket, or `implement-spec` for the whole spec | A new session per ticket, on the feature branch; one new session for `implement-spec` |
 | A plan whose Readiness line says ready, and no spec or tickets | `plan-change` to draft the spec and tickets, or Matt's `to-spec` then `to-tickets` | The same planning session, unbroken |
 | A plan with open decisions or blocked slices | `plan-change` on the open choices | The same planning session |

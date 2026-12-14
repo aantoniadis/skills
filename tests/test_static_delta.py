@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,18 @@ class StaticDeltaTest(unittest.TestCase):
         self.assertEqual(linked.returncode, 1, linked.stdout + linked.stderr)
         self.assertIn("a.py:3: error: y = bad", linked.stdout)
         self.assertIn("Checker exit status: base 0, head 0.", linked.stdout)
+
+    def test_absolute_paths_under_a_linked_temporary_directory_are_stripped(self):
+        # The checker prints the real path of its directory; TMPDIR names it through a link, as /var does on macOS.
+        self.commit("\n\nx = 1  # note\n")
+        real = Path(self.dir.name, "real-tmp")
+        real.mkdir()
+        Path(self.dir.name, "linked-tmp").symlink_to(real)
+        checker = CHECKER.replace("print(f'a.py:", "print(f'{pathlib.Path.cwd()}/a.py:")
+        result = subprocess.run([sys.executable, str(SCRIPT), "--base", "HEAD~1", "--head", "HEAD", "--repo", self.dir.name,
+                                 "--", sys.executable, "-c", checker], capture_output=True, text=True,
+                                env={**os.environ, "TMPDIR": str(Path(self.dir.name, "linked-tmp"))})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_unknown_revision_exits_2(self):
         self.assertEqual(self.run_delta(base="no-such-rev").returncode, 2)

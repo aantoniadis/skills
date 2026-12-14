@@ -62,12 +62,13 @@ class PinReviewTests(unittest.TestCase):
         self.git("checkout", "-q", "trunk")
         (self.repo / "later.py").write_text("edited\n")
         (self.repo / "untracked.py").write_text("new\n")
+        self.git("mv", "kept.py", "renamed.py")  # one path, though git status lists its old name too
         result = self.run_script("--repo", str(self.repo), "--head", "feature", "--base", self.tip, cwd=self.tmp.name)
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
         self.assertEqual(lines[:3], [f"head: {self.head}", f"base: {self.fork}", f"base-tip: {self.tip} ({self.tip})"])
         self.assertIn(f"checked-out: {self.tip}, not the head", lines)
-        self.assertIn("uncommitted: 2 paths, outside the comparison", lines)
+        self.assertIn("uncommitted: 3 paths, outside the comparison", lines)
         self.assertIn("changed: 3 files", lines)
 
     def test_the_default_base_is_the_branch_origin_names_and_is_never_guessed(self):

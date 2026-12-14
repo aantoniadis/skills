@@ -81,7 +81,7 @@ def main():
     wanted = lambda path: PurePosixPath(path).suffix in SOURCE and (args.tests or not TEST_FILE.search(path))
     try:
         revisions = [args.base, args.head] if args.head else [args.base]
-        rows = added_text(git(args.repo, "diff", "-U0", "--no-color", "--no-ext-diff", *revisions, "--", *args.paths))
+        rows = added_text(git(args.repo, "diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", *revisions, "--", *args.paths))
         if not args.head:  # a file Git does not track yet is added as a whole
             for path in git(args.repo, "ls-files", "--others", "--exclude-standard", "--", *args.paths).splitlines():
                 try:

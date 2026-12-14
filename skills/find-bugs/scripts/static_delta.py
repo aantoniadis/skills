@@ -75,7 +75,7 @@ def main(argv=None):
         with tempfile.TemporaryDirectory(prefix="static-delta-") as scratch:
             statuses, outputs = [], []
             for name, rev in (("base", args.base), ("head", args.head)):
-                root = Path(scratch) / name
+                root = Path(scratch).resolve() / name  # a checker prints the real path, as on macOS's /private/var
                 root.mkdir()
                 export(args.repo, rev, root)
                 for linked in args.link:

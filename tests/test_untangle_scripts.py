@@ -406,6 +406,12 @@ class FunctionCouplingTests(Repository):
         self.assertIn("3\tapp/store.py::save", out)
         self.assertIn("3\t100%\tcode\tsame file\tinside\tnot given\tapp/store.py::load  <->  app/store.py::save", out)
         self.assertNotIn("app/store.py::report  <->", out, "report changed with them only once")
+        self.commit({"app/store.py": body(5, 4, 2), "lib/audit.py": "def log():\n    return 0\n"})
+        for round_ in (6, 7, 8):
+            self.commit({"app/store.py": body(round_, 4, 2), "lib/audit.py": f"def log():\n    return {round_}\n"})
+        scoped = self.run_script("change_coupling", "--functions", "--since", "10 years ago", "app")
+        self.assertIn("3\t60%\tcode\tdifferent\tone outside\tnot given\tapp/store.py::save  <->  lib/audit.py::log", scoped,
+                      "a partner outside the paths counts, as in file mode")
         attributes = SCRIPTS / "function-names.gitattributes"
         history = self.git("-c", f"core.attributesFile={attributes}", "log", "--oneline", "-L", ":load:app/store.py")
         self.assertEqual(len([line for line in history.splitlines() if re.match(r"^[0-9a-f]{7,} ", line)]), 4)
@@ -668,15 +674,21 @@ class PinnedLinesTests(Repository):
                         "The total is decided at [pricing.py:3](../shop/pricing.py#L3-L4).\n"
                         f"Rates live at [pricing.py:1](https://example.invalid/acme/shop/blob/{sha}/shop/pricing.py#L1).\n"
                         "```text\n[ignored](../shop/pricing.py#L1)\n```\n"
-                        "A wrong pin: [pricing.py:40](../shop/pricing.py#L40).\n")
+                        "A wrong pin: [pricing.py:40](../shop/pricing.py#L40).\n"
+                        "````markdown\n```text\n[also ignored](../shop/pricing.py#L1)\n````\n"
+                        "A reversed pin: [pricing.py:4](../shop/pricing.py#L4-L3).\n"
+                        f'```python url="https://example.invalid/acme/shop/blob/{sha}/shop/pricing.py#L3-L4"\n'
+                        "def total(amount):\n    return amount\n```\n")
         result = subprocess.run([sys.executable, str(SCRIPTS / "pinned_lines.py"), str(note), "--repo", str(self.repo)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("note:3\t[pricing.py:3]\tpricing.py:3-4\tdef total(amount): ⏎ return amount", result.stdout)
         self.assertIn("note:4\t[pricing.py:1]\tpricing.py:1\tRATES = {}", result.stdout)
         self.assertIn("note:8\t[pricing.py:40]\tpricing.py:40\tMISSING", result.stdout)
-        self.assertNotIn("ignored", result.stdout)
-        self.assertIn("3 pins, 1 missing", result.stderr)
+        self.assertIn("note:13\t[pricing.py:4]\tpricing.py:4-3\tREVERSED", result.stdout)
+        self.assertIn("note:14\t[code card]\tpricing.py:3-4\tdef total(amount): ⏎ return amount", result.stdout)
+        self.assertNotIn("ignored", result.stdout, "a ``` line inside a ```` fence neither opens nor closes one")
+        self.assertIn("5 pins, 2 missing or reversed", result.stderr)
 
 
 if __name__ == "__main__":

@@ -90,6 +90,17 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertIn("- understanding note (explain): `.scratch/n/note.md` · ", out)
         self.assertNotIn("odd.md", out)
 
+    def test_a_rework_map_and_a_change_card_without_kind_keep_apart_and_show_their_proposal(self):
+        notes = self.repo / ".scratch/n"
+        notes.mkdir(parents=True)
+        for name in ("rework map (untangle)", "change card (fit-change)"):
+            text = TEMPLATES[name].read_text().split("---\n", 2)[2]  # the template without its front matter
+            proposal = f"the proposal of the {name.split(' (')[0]}."
+            (notes / TEMPLATES[name].name).write_text(re.sub(r"(?m)^\*\*What we propose:\*\* .*$", f"**What we propose:** {proposal}", text))
+        out = run(str(self.repo), cwd=self.root, env=self.env)
+        self.assertRegex(out, r"- rework map \(untangle\): `\.scratch/n/map-template\.md` · [\d-]+ · the proposal of the rework map\.")
+        self.assertRegex(out, r"- change card \(fit-change\): `\.scratch/n/card-template\.md` · [\d-]+ · the proposal of the change card\.")
+
     def test_outside_git(self):
         plain = self.root / "plain"
         plain.mkdir()

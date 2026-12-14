@@ -50,14 +50,19 @@ Try a small relevant operation with the existing capability: one focused
 test, navigation to a known definition, an actual index query, or a browser
 operation against the intended application. Use the interface the next
 skill will use. Keep the check proportional to the intended work. A recorded
-operation that now fails is a gap. When PR review or an acceptance check is
-planned, include the report checker among the operations to try, on that
-skill's report template: `python3 <package>/skills/render_page.py <package>/skills/pr-review-guide/references/report-template.md --check --review --markdown-only`,
-or for an acceptance check `<package>/skills/check-acceptance/references/report-template.md`
-with `--acceptance` in place of `--review`.
+operation that now fails is a gap. When a skill that writes a note is
+planned (`explain`, `plan-change`, `fix-bug`, `pr-review-guide`,
+`check-acceptance`, `fit-change`, or `untangle`), include the report checker
+among the operations to try, on that skill's template in its `references/`
+folder: `python3 <package>/skills/render_page.py <template> --check --markdown-only`,
+with `--review` for `pr-review-guide/references/report-template.md` and
+`--acceptance` for `check-acceptance/references/report-template.md`. When
+several are planned, one template is enough.
 It reports the template's unfilled prompts, which shows the checker and its
 dependencies run; an import error names a missing dependency
 ([check mechanics](../HTML-PAGES.md#check-mechanics-and-meaning-separately)).
+When an HTML page with diagrams is expected, also check the diagram backend
+that [renderer](../RENDERER.md#optional-diagram-renderer) describes.
 
 For a model-invoked original skill, read its `SKILL.md` at the found path.
 For a user-invoked one, check that the file is readable, as with

@@ -15,12 +15,15 @@ PROCESS = re.compile(r"\((?:provisional)\)|\b(?:defect pass|fresh review|lower-t
 def reader_gaps(text):
     """(line, text) for each bookkeeping ID or process word in the prose of a Markdown text."""
     gaps = []
-    fenced = False
+    fence = None
     for number, line in enumerate(text.splitlines(), 1):
-        if re.match(r"\s*(`{3,}|~{3,})", line):
-            fenced = not fenced
+        if fence:  # only a run of the same character, at least as long, closes it: ```` can hold ```
+            if re.match(rf"\s*{re.escape(fence[0])}{{{len(fence)},}}\s*$", line):
+                fence = None
             continue
-        if fenced:
+        opening = re.match(r"\s*(`{3,}|~{3,})", line)
+        if opening:
+            fence = opening.group(1)
             continue
         prose = re.sub(r"`[^`]*`|\]\([^)]*\)|<[^>]*>|https?://\S+", " ", line)
         found = [*(match for match in BOOKKEEPING_ID.finditer(prose) if match.group(0) not in PRODUCT_NAMES),

@@ -20,11 +20,12 @@ KINDS = (
     ("diagnosis-note", "diagnosis note", "fix-bug", r"^\*\*Checked:\*\*"),
     ("pr-review-guide", "PR review guide", "pr-review-guide", r"^## What the change does$"),
     ("acceptance-report", "acceptance report", "check-acceptance", r"^## What was asked$"),
-    ("rework-map", "rework map", "untangle", r"^\*\*The problem:\*\*"),
+    # Both open with **The problem:**; only a rework map has `## What it does`, so it is tried first.
+    ("rework-map", "rework map", "untangle", r"^## What it does$"),
     ("change-card", "change card", "fit-change", r"^\*\*The problem:\*\*"),
 )
 KIND_LINE = re.compile(r"\A---\n(?:(?!---\n)[^\n]*\n)*?kind:\s*([\w-]+)\s*\n(?:(?!---\n)[^\n]*\n)*?---\n")
-SUMMARY = re.compile(r"^\*\*(?:Readiness|Bottom line|Verdict|Answer|Recommended rework|Fit):\*\*\s*(.+)", re.M)
+SUMMARY = re.compile(r"^\*\*(?:Readiness|Bottom line|Verdict|Answer|What we propose|Recommended rework|Fit):\*\*\s*(.+)", re.M)
 SKIP = {".git", "node_modules", ".venv", "venv", "dist", "build"}
 CAP = 400  # Markdown files read before the scan stops and says so.
 

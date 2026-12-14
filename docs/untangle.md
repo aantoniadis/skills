@@ -45,12 +45,13 @@ behavior nobody documented, guards and fallbacks nobody can explain.
    the main flows from the source, marking the steps a run executed.
    **Checkpoint:** you see the differences first, and say for each whether it
    is intended or drift.
-5. **Problems.** What may be wrong or unwanted in what the component does, a
-   possible defect or two sites that disagree, is a problem to decide, ranked
-   first, with its run and its handoff. Each structure
-   problem gets one of seven names: scattered rule, misplaced logic, needless
-   link, surplus, shared mutable state, shapeless data, unjustified special
-   case. A special case is classified by
+5. **Problems.** Each structure problem gets one of ten names: scattered
+   rule, misplaced logic, needless link, two-way flow, surplus, shared
+   mutable state, shapeless data, unjustified special case, unclear name,
+   and hard-to-follow function. What may be wrong or unwanted in what the
+   component does, a possible defect or two sites that disagree, is a
+   behavior to decide, ranked last, with its run and its handoff. A special
+   case is classified by
    whether anything reaches it and by what it points to: a missing
    requirement, a producer emitting a state it should not, an implicit
    boundary, or a real outcome. A case that is reached but bends the design
@@ -174,7 +175,8 @@ delivers once. A difference between the code and the stated design is then
 marked *open*, neither drift nor intended; every special case stays; the lock
 tests of a rework proposal are still written; and the rework steps include
 only moves that hold under either answer. The questions
-wait for you in the map's question table. Answer them in a follow-up and the
+wait for you in the map: each in the **Decision:** of the problem it decides,
+and the rest under *Other questions* in the plan. Answer them in a follow-up and the
 skill updates the findings, targets, and steps they change.
 
 ## What a removal needs

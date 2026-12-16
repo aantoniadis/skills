@@ -61,6 +61,19 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertIn("Decide from the rubric's PASS and FAIL conditions alone.", seen["prompt"])
         self.assertTrue(seen["prompt"].endswith("## Final message\n\nThe CLI breaks."))
 
+    def test_every_case_loads_and_a_route_case_passes_only_its_own_skill(self):
+        cases = [run.load_case(p.parent) for p in sorted((ROOT / "evals").glob("*/prompt.md"))]
+        self.assertTrue(all(c["graders"] for c in cases))
+        routes = [c for c in cases if c["name"].startswith("route-")]
+        self.assertGreaterEqual(len(routes), 7)
+        for case in routes:
+            skill = case["name"].removeprefix("route-")
+            for name in (skill, "aantoniadis-skills:" + skill):
+                call = [("Skill", '{"skill": "%s"}' % name)]
+                self.assertTrue(run.grade(case["graders"], "", "", call, [], "")["invoked"]["passed"], name)
+            other = [("Skill", '{"skill": "aantoniadis-skills:explain-%s"}' % skill)]
+            self.assertFalse(run.grade(case["graders"], "", "", other, [], "")["invoked"]["passed"])
+
     def test_regrading_one_case_keeps_the_other_cases_results(self):
         place = run.load_case(ROOT / "evals/fit-change-place")
         saved = [{"case": "fit-change-place", "run": 0, "final": "x", "graders": {"three-sites-named": {"passed": False, "why": "limit"}}},

@@ -49,7 +49,9 @@ by whom, on what evidence.
    Include evidence and a feedback destination the next reader can access.
 
 Ordinary local checks need no new
-checkpoint; material unapproved costs, side effects, or scope changes do.
+checkpoint; a check that starts a service, pulls an image, touches shared
+data or an external system, or needs new credentials does, and so does work
+beyond the agreed scope.
 Optional grilling, invoked through the host, helps with difficult choices.
 An original you run yourself retains its own dependencies and behavior.
 
@@ -70,7 +72,9 @@ The [combined workflow](workflow.md) shows the exact prompts for drafting,
 implementation (Matt's `implement` per ticket in a fresh session, or
 `implement-spec` for the whole ticketed spec in one run), and PR creation.
 The agreed test seams travel in the spec and tickets: `to-spec` checks them
-with you, and `implement-spec` has no seam step of its own. Review the draft's meaning:
+with you, and `implement-spec` has no seam step of its own. Each acceptance
+outcome is written to become one test that the implementer writes first and
+watches fail. Review the draft's meaning:
 agent self-review and the presence of decision IDs do not establish that every
 acceptance criterion matches an agreement.
 

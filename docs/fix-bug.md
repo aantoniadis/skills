@@ -16,8 +16,9 @@ page a reviewer can verify.
    test, a loop built from the issue's steps, or a loop inferred from logs.
    The loop is minimised until every element is load-bearing. Reading code may
    start at once; a red still comes before any cause claim.
-3. **Find the cause.** Three to five falsifiable hypotheses, probed cheapest
-   first, in parallel through native delegation when more than one survives.
+3. **Find the cause.** Ranked falsifiable hypotheses, probed cheapest first,
+   in parallel through native delegation when the surviving probes each need
+   work of their own.
    The cause is a line, a trigger, and the contract it violates; the others
    are recorded as contradicted or unresolved.
 4. **Trace origin and reach.** Before anything lands: origin bisects with the

@@ -36,7 +36,9 @@ or fix.
    when the diff and the part lines cannot show the flow; what stays
    unchanged; and links to its items. Requirements are compared in both
    directions, from the intent to the code and from delivered behavior back
-   to intent, so effects nobody asked for stay visible.
+   to intent, so effects nobody asked for stay visible. A project's own review
+   guidance, such as `REVIEW.md`, is read at the base revision and its rules
+   become review criteria; an edit the change makes to it is an item.
 4. **Integrate defects, then check claims.** When selected, the search for bugs
    runs and its findings are ranked into the list. A thorough search starts its
    finders from the guide's own session, since a worker may be unable to start them. An optional second reader forms a brief understanding from the report,

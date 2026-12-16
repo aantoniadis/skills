@@ -6,6 +6,7 @@ diagrams. Keep the claim, its source conditions, and its evidence limits togethe
 ## Contents
 
 - [Identify the evidence](#identify-the-evidence)
+- [Probes that need a yes](#probes-that-need-a-yes)
 - [Capture a local snapshot](#capture-a-local-snapshot)
 - [Diagrams](#diagrams)
 - [Check before delivery](#check-before-delivery)
@@ -58,6 +59,21 @@ by that fix, so the reader looks at the fix first.
 A negative or universal claim names the controlling invariant and the relevant
 paths and configurations inspected. One search or one passing probe cannot
 establish a broader guarantee.
+
+## Probes that need a yes
+
+Ordinary local checks proceed within the task's authorization: reading code,
+a focused existing test, a small script, a request to a service the user
+already runs. Ask the user first before a probe that:
+
+- starts a service or pulls an image;
+- touches shared data or an external system;
+- uses credentials beyond the existing authorization;
+- reaches beyond the agreed scope.
+
+Continue independent work while the question waits. A worker runs such a
+probe only when its assignment grants that authority, and returns it to its
+caller otherwise.
 
 ## Capture a local snapshot
 

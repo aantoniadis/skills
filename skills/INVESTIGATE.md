@@ -20,7 +20,7 @@ For a failure concern, start at the public boundary: which callers under support
 
 Hunt **counterevidence** before returning: an earlier guard, a later cleanup, a supported configuration restriction, a memo, a test that pins the behavior. Retain a concern when positive evidence supports its trigger and consequence; absence of counterevidence alone does not establish a defect. Narrow or drop it when a controlling fact warrants that, and record useful counterevidence.
 
-An authorized probe states its prediction first and keeps its command, conditions, result, and limits. Tests are optional; a model result does not establish integration behavior. Use the authority explicitly included in the assignment, including scoped local preparation. Escalate a consequential choice, cost, side effect, or scope expansion that it does not cover. Publication and application fixes need explicit task authority; investigation alone does not grant it.
+An authorized probe states its prediction first and keeps its command, conditions, result, and limits. Tests are optional; a model result does not establish integration behavior. Use the authority explicitly included in the assignment, including scoped local preparation. Escalate a consequential choice, or a [probe that needs a yes](EVIDENCE.md#probes-that-need-a-yes), that it does not cover. Publication and application fixes need explicit task authority; investigation alone does not grant it.
 
 ## Return
 

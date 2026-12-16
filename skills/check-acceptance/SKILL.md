@@ -7,6 +7,8 @@ argument-hint: "<issues, epic, tickets, spec, or text; revision to check and bas
 For helper loading, follow [package references](../REFERENCES.md). Write in
 the shared [technical English](../TECHNICAL-ENGLISH.md), with every claim
 bounded by its [evidence](../EVIDENCE.md).
+When a file this skill told you to read is no longer in your context, read
+it again before the step that uses it.
 
 # Check acceptance
 
@@ -68,7 +70,7 @@ The **Met bar:** a structural requirement can be Met from pinned source. A behav
 - **Not applicable** needs a recorded, agreed scope decision that excludes the requirement; link that decision and give the reason.
 - **Partial** applies when some named entry points or conditions hold and others fail. It names the ones that hold and the remainder, and it still names each failing one.
 
-For more than about 8 requirements or more than 2 sources, use an [investigator](../INVESTIGATE.md) per source or requirement group through [native delegation](../WORKERS.md), framing the scenario to trace, not a suspicion to confirm. Verify a smaller set yourself.
+Verify the rows yourself when one trace covers them. When the requirements fall into groups with separate entry points, and a group is large enough to repay a worker's own reading, as with more than about 8 requirements or more than 2 sources, an [investigator](../INVESTIGATE.md) per source or requirement group through [native delegation](../WORKERS.md) can verify the groups in parallel. Frame the scenario to trace, not a suspicion to confirm.
 
 Done when every row's status meets the Met bar, and its evidence cell links pinned source, a run record, or a bug card, or names the gap.
 
@@ -95,6 +97,6 @@ Compare the bottom line, attention items, rows, bug cards, and questions with th
 
 Reply with the absolute report link, counts by status, and the top gaps. Then hand off gaps and Unmet rows to `/aantoniadis-skills:plan-change` or to `mattpocock:implement` as [package references](../REFERENCES.md) say, and bugs to `/aantoniadis-skills:fix-bug` (`$` instead of `/` in Codex). Each command carries the report path and the rows it concerns. List Needs clarification rows as questions for the spec owner.
 
-When the user asks for ticket updates, make the writes the request names, after the report passes the check. Draft each comment under the report directory with its rows, statuses, evidence links, and the pinned head, then post it. A request scoped by status, such as "close the met ones", covers only tickets whose rows are all Met; name each ticket left out and why. Record every write and its URL in the review record, and list them in the reply.
+When the user asks for ticket updates, make the writes the request names, after the report passes the check. Draft each comment under the report directory with its rows, statuses, evidence links, and the pinned head; a [second reader](../FRESH-REVIEW.md) compares each claim in it with its evidence, as [asking](../ASKING.md) says for anything that leaves the machine; then post it. A request scoped by status, such as "close the met ones", covers only tickets whose rows are all Met; name each ticket left out and why. Record every write and its URL in the review record, and list them in the reply.
 
 Done when the checker passes after the last edit, or the report is labeled structurally unchecked with the blocker, and the reply carries the link, counts, gaps, and handoff commands.

@@ -40,11 +40,41 @@ class BaseHeadProbeTests(unittest.TestCase):
     def tearDown(self):
         self.directory.cleanup()
 
-    def run_probe(self, *flags, command=None, out=None):
+    def run_probe(self, *flags, command=None, out=None, cwd=None):
         command = command or [sys.executable, str(self.probe)]
         return subprocess.run([sys.executable, str(SCRIPT), "--repo", str(self.repo), "--base", self.base,
                                "--out", str(out or self.out), *flags, "--", *command],
-                              env=ENV, capture_output=True, text=True, timeout=120)
+                              env=ENV, capture_output=True, text=True, timeout=120, cwd=cwd)
+
+    def test_a_probe_in_an_ignored_scratch_folder_runs_when_named_by_a_relative_path(self):
+        # Seen in eval runs: `--file .scratch/s/probe.py -- python3 probe.py` from the checkout root, or a path
+        # relative to the scratch folder, named a file the worktrees lack, so neither side gave a verdict.
+        scratch = self.repo / ".scratch" / "s"
+        scratch.mkdir(parents=True)
+        (self.repo / ".git" / "info" / "exclude").write_text(".scratch/\n")
+        (scratch / "probe.py").write_text(self.probe.read_text())
+        tries = [(self.repo, ".scratch/s/probe.py", "probe.py"), (self.repo, ".scratch/s/probe.py", ".scratch/s/probe.py"),
+                 (scratch, "probe.py", "probe.py")]
+        for number, (cwd, saved, named) in enumerate(tries):
+            out = self.out.parent / f"relative-{number}"
+            result = self.run_probe("--file", saved, "--reached", "reached", command=[sys.executable, named],
+                                    out=out, cwd=cwd)
+            self.assertIn("Base and head differ: base exit 0, head exit 1.", result.stdout, (named, result.stdout))
+            self.assertIn(str(scratch / "probe.py"), (out / "probe.md").read_text())
+
+    def test_a_tracked_probe_named_by_a_relative_path_runs_from_the_worktree(self):
+        (self.repo / "check.py").write_text("print('ran', __file__)\n")
+        git(self.repo, "add", "check.py")
+        git(self.repo, "commit", "-qm", "check")
+        result = self.run_probe("--file", "check.py", command=[sys.executable, "check.py"], cwd=self.repo)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(str(self.repo / "check.py"), (self.out / "head.log").read_text())
+        self.assertRegex((self.out / "head.log").read_text(), r"ran \S*base-head-probe-\S*/head/check\.py")
+
+    def test_a_side_without_a_verdict_shows_the_end_of_its_output(self):
+        result = self.run_probe("--reached", "reached", command=[sys.executable, "missing-probe.py"])
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("can't open file", result.stdout)
 
     def test_base_and_head_results_are_recorded_and_the_checkout_is_left_alone(self):
         before = git(self.repo, "status", "--porcelain")

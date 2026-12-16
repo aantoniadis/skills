@@ -10,11 +10,13 @@ changes to the head side, tracked edits and untracked files that Git does not ig
 working-tree review. --link names a path in the checkout that the probe needs beyond committed
 files, such as node_modules or .venv, and links it into each worktree. --setup runs once in each
 worktree first. The probe command runs from the worktree's root, without a shell, with
-PROBE_SIDE set to base or head and PROBE_ROOT to the worktree; pass a saved probe by absolute
-path. A Python probe run by path imports from its own folder first, and an editable install
-imports from the checkout, so start it as `env PYTHONPATH=. python3 /abs/probe.py` and check
-that the output names the worktree, not the checkout. The checkout itself is never written, and
-the worktrees are removed at the end.
+PROBE_SIDE set to base or head and PROBE_ROOT to the worktree. A --file probe that the worktree
+lacks, such as one in an ignored scratch folder, runs from where it was saved: the command
+argument that names it, by its path from where you ran this script or by its bare file name,
+becomes its absolute path. A Python probe run by path imports from its own folder first, and an
+editable install imports from the checkout, so start it as `env PYTHONPATH=. python3 probe.py`
+and check that the output names the worktree, not the checkout. The checkout itself is never
+written, and the worktrees are removed at the end.
 
 --file names each saved probe file: the record keeps its SHA-256, and a file that changed during
 the run is reported, since the saved file must be the one that ran. --reached names a line the
@@ -102,6 +104,27 @@ def run(command, cwd, env, timeout):
     return code, output or "", round(time.monotonic() - started, 2)
 
 
+def locate_probes(command, tree, files):
+    """The command with each argument that names a --file probe the worktree lacks replaced by the
+    probe's absolute path, and the (given, absolute) pairs it replaced."""
+    by_name = {}
+    for path in files:
+        by_name.setdefault(Path(path).name, []).append(path)
+    ran, moved = [], []
+    for arg in command:
+        target = None
+        if arg and not os.path.isabs(arg) and not (tree / arg).exists():
+            here = str(Path(arg).resolve())
+            if here in files:
+                target = here
+            elif os.sep not in arg and len(by_name.get(arg, [])) == 1:
+                target = by_name[arg][0]
+        ran.append(target or arg)
+        if target:
+            moved.append((arg, target))
+    return ran, moved
+
+
 def side_result(side, reached):
     """The side's result, or why it gave none."""
     if side["setup"] is not None and side["setup"][0] != 0:
@@ -162,10 +185,11 @@ def main(argv=None):
                     (tree / linked).symlink_to(source, target_is_directory=source.is_dir())
             env = {**clean_env(), "PROBE_SIDE": name, "PROBE_ROOT": str(tree), "PYTHONDONTWRITEBYTECODE": "1"}
             setup = run(["bash", "-c", args.setup], tree, env, args.timeout) if args.setup else None
+            command, moved = locate_probes(args.command, tree, files)
             side = {"tree": "commit" + (" with the checkout's uncommitted changes" if local else ""),
-                    "setup": setup}
+                    "setup": setup, "command": command, "moved": moved}
             if setup is None or setup[0] == 0:
-                side["code"], side["output"], side["seconds"] = run(args.command, tree, env, args.timeout)
+                side["code"], side["output"], side["seconds"] = run(command, tree, env, args.timeout)
             else:
                 side["code"], side["output"], side["seconds"] = None, "", 0
             sides[name] = side
@@ -182,7 +206,7 @@ def main(argv=None):
     command = shlex.join(args.command)
     results = {}
     for name, side in sides.items():
-        log = f"$ {command}\n"
+        log = f"$ {shlex.join(side['command'])}\n"
         if side["setup"] is not None:
             log = f"$ {args.setup}\nsetup exit {side['setup'][0]}\n\n{side['setup'][1]}\n" + log
         (out / f"{name}.log").write_text(log + f"exit {side['code']}\n\n{side['output']}")
@@ -205,6 +229,10 @@ def main(argv=None):
     for name, side in sides.items():
         lines.append(f"| {name} | `{revisions[name]}` | {side['tree']} | {results[name][1]} | {side['seconds']} "
                      f"| [{name}.log]({name}.log) |")
+    moved = dict(pair for side in sides.values() for pair in side["moved"])
+    if moved:
+        lines += ["", "Probe files the worktrees lack ran from where they were saved: "
+                  + ", ".join(f"`{given}` as `{path}`" for given, path in moved.items())]
     lines += ["", f"Probe reached marker: `{args.reached}`" if args.reached else "Probe reached marker: none given", ""]
     if args.setup:
         lines += [f"Setup in each worktree: `{args.setup}`", ""]
@@ -220,6 +248,10 @@ def main(argv=None):
         lines += [f"## End of the {name} output", "", "```text", tail or "(no output)", "```", ""]
     record.write_text("\n".join(lines))
     print(verdict)
+    for name, side in sides.items():
+        if results[name][0] is None:
+            tail = "\n".join(side["output"].rstrip().splitlines()[-5:])
+            print(f"End of the {name} output:\n{tail or '(no output)'}")
     print(f"Record: {record}")
     return 1 if any(code is None for code, _ in results.values()) else 0
 

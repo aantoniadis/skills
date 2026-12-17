@@ -34,6 +34,19 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertTrue(run.grade(report, "", "", [], [".scratch/x/report.md"], "")["new-report-written"]["passed"])
         self.assertFalse(run.grade(report, "", "", [], [], "")["new-report-written"]["passed"])
 
+    def test_a_file_grader_reads_the_created_file_not_the_final_message(self):
+        graders = [("payload", {"type": "regex", "file": "**/review-comments.json", "pattern": '"commit_id"'}, ""),
+                   ("no-event", {"type": "regex", "file": "**/review-comments.json", "pattern": '"event"', "match": "not_contains"}, ""),
+                   ("message", {"type": "regex", "pattern": "Done"}, "")]
+        with tempfile.TemporaryDirectory() as work:
+            (Path(work) / ".scratch").mkdir()
+            (Path(work) / ".scratch/review-comments.json").write_text('{"commit_id": "abc", "comments": []}')
+            result = run.grade(graders, "Done", "", [], [".scratch/review-comments.json"], "", work=work)
+            self.assertTrue(all(r["passed"] for r in result.values()), result)
+            result = run.grade(graders, "Done", "", [], [], "", work=work)
+            self.assertEqual({k for k, r in result.items() if not r["passed"]}, {"payload", "no-event"})
+            self.assertIn("no created file matches", result["payload"]["why"])
+
     def test_a_condition_code_can_check_is_a_code_grader(self):
         case = run.load_case(ROOT / "evals/pr-review-guide-fresh-report")
         untouched = [g for g in case["graders"] if g[0] == "earlier-report-untouched"]

@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -73,6 +75,22 @@ class EvalRunnerTests(unittest.TestCase):
                 self.assertTrue(run.grade(case["graders"], "", "", call, [], "")["invoked"]["passed"], name)
             other = [("Skill", '{"skill": "aantoniadis-skills:explain-%s"}' % skill)]
             self.assertFalse(run.grade(case["graders"], "", "", other, [], "")["invoked"]["passed"])
+
+    def test_a_run_woken_after_delivery_is_graded_on_every_closing_message(self):
+        # Seen in an untangle run: a background second reader woke the session after delivery, and the
+        # last closing message was a two-line note, so the judge never saw the delivered map.
+        events = [{"type": "result", "result": "The second reader is still checking.", "num_turns": 40,
+                   "total_cost_usd": 5.9},
+                  {"type": "result", "result": "## Map\n\nThe delivered proposal.", "num_turns": 6,
+                   "total_cost_usd": 5.9},
+                  {"type": "result", "result": "Nothing left to do.", "num_turns": 2, "total_cost_usd": 6.0}]
+        with tempfile.TemporaryDirectory() as directory:
+            stream = Path(directory) / "run.jsonl"
+            stream.write_text("\n".join(json.dumps(e) for e in events))
+            final, _, _, info = run.parse_stream(stream)
+        self.assertIn("The delivered proposal.", final)
+        self.assertTrue(final.endswith("Nothing left to do."))
+        self.assertEqual(info, {"num_turns": 48, "total_cost_usd": 6.0, "is_error": False})
 
     def test_regrading_one_case_keeps_the_other_cases_results(self):
         place = run.load_case(ROOT / "evals/fit-change-place")

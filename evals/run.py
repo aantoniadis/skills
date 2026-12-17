@@ -65,7 +65,9 @@ def digests(root):
 
 
 def parse_stream(path):
-    final, written, tool_calls, info = "", [], [], {}
+    """A background agent can wake the session after it delivered, so a run can end more than one turn:
+    the final message is every turn's closing message, in order, as the user saw them."""
+    finals, written, tool_calls, info = [], [], [], {}
     for line in path.read_text(errors="replace").splitlines():
         try:
             event = json.loads(line)
@@ -79,9 +81,11 @@ def parse_stream(path):
                     tool_calls.append((item["name"], json.dumps(item["input"])))
                     written.append(json.dumps(item["input"]))
         elif event.get("type") == "result":
-            final = event.get("result") or ""
-            info = {k: event.get(k) for k in ("num_turns", "total_cost_usd", "is_error")}
-    return final, "\n".join(written), tool_calls, info
+            finals.append(event.get("result") or "")
+            info = {"num_turns": (info.get("num_turns") or 0) + (event.get("num_turns") or 0),
+                    "total_cost_usd": event.get("total_cost_usd"),  # cumulative over the session
+                    "is_error": bool(info.get("is_error") or event.get("is_error"))}
+    return "\n\n".join(f for f in finals if f), "\n".join(written), tool_calls, info
 
 
 def judge(rubric, final, model):

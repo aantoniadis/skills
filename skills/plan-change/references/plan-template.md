@@ -61,7 +61,7 @@ kind: plan
 
 **Depends on:** {{prerequisite_decisions_slices_or_explicit_none}}.
 
-**Verification:** {{acceptance_and_preservation_checks_at_the_agreed_public_seam}}.
+**Verification:** {{each_acceptance_and_preservation_check_at_the_agreed_public_seam_as_a_command_with_its_expected_result_that_an_agent_can_run_or_as_manual_steps_for_a_person_with_what_they_should_see}}.
 
 **Readiness:** {{ready_or_blocked_with_reason_and_relevant_record}}.
 

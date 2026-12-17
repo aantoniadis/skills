@@ -267,6 +267,19 @@ Unknown: blocked by recovery.
         self.assertTrue(all(x.get("data-label") for x in soup.select(".decisions-table td")))
         self.assertEqual([x.get_text() for x in soup.select(".contract-table .status")], ["Decided", "Proven", "Accepted risk", "Assumed"])
 
+    def test_plan_fields_that_leave_the_work_open_are_rejected(self):
+        source = ("# Plan\n\n## Delivery slices\n\n### Count retries\n\n**Scope:** the `TBD` marker in `parse()`.\n\n"
+                  "**Verification:** add tests.\n\n**Acceptance:** handle edge cases as needed.\n\n**Readiness:** TBD by the owner.\n")
+        with self.assertRaises(ValueError) as raised:
+            page.check_plan_wording(source)
+        self.assertEqual(len(raised.exception.messages), 2)
+        self.assertIn("Verification under 'Count retries' says 'add tests'", raised.exception.messages[0])
+        self.assertIn("Acceptance under 'Count retries' says 'handle edge cases'", raised.exception.messages[1])
+        page.check_plan_wording(source.replace("## Delivery slices", "## Steps"))
+        page.check_plan_wording((ROOT / "tests/fixtures/reading-pages/plan.md").read_text())
+        page.check_plan_wording(source.replace("add tests.", "`pytest tests/test_retry.py -k count` passes; manual: retry twice in the staging app.")
+                                .replace("handle edge cases as needed", "a third retry returns 429 with `Retry-After: 30`"))
+
     def test_changed_status_outcome_or_owning_section_is_rejected(self):
         for name, selector in (("understanding", '[data-column="Outcome"]'), ("plan", '.decisions-table .status'), ("plan", '[data-column="Planned"]'),
                                ('understanding', '.questions-table .status'), ('plan', '.blockers-table td'), ('plan', '.contract-table .status')):

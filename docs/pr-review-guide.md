@@ -66,7 +66,12 @@ or fix.
    at the same revisions. If the PR head or base tip moved, it says which commits arrived
    and offers to re-pin. Update the report and run the required check before answering.
    Draft a PR comment when requested; posting uses authorization for its
-   destination and content.
+   destination and content. Asked for line comments, it writes them to
+   `review-comments.json` as a pending GitHub review: each one anchored to a
+   changed line at the pinned head, checked by a second reader, and posted by
+   the `gh api` command it hands you. GitHub shows a pending review only to
+   you until you submit it, and you can edit or delete each comment first. On
+   another host the comments go to `review-comments.md`.
 
 Prompt shape:
 

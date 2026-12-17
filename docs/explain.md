@@ -19,7 +19,9 @@ tied to inspected source or an observed run.
 3. **Keep the useful result.** A narrow answer can stay in chat. A reusable
    explanation or requested artifact gets an `understanding.md` at the project's
    investigation location, with source conditions, walkthrough, alternatives,
-   evidence, and unknowns. Cite committed code at its commit; retain the relevant
+   evidence, and unknowns. An onboarding note also says what never happens:
+   a dependency or path a newcomer would expect that does not exist, with the
+   search that shows it. Cite committed code at its commit; retain the relevant
    inspected files as local snapshots for uncommitted or non-Git source.
    Optional HTML presents the same findings and qualifications.
 4. **Check and finish.** Compare consequential claims with their sources and

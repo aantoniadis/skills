@@ -59,8 +59,9 @@ to you, on evidence, before the code is written.
    retries the change adds; the classes, modules, and files it adds with
    what each holds, its wrappers, its options nothing sets, and its
    interfaces with one implementation; the added lines no test executes;
-   the values it adds in more than one file; and the dependencies it adds,
-   with the cycles they close. The skill then reads the diff of every changed file and keeps a
+   the values it adds in more than one file; the comments, type escapes, and
+   log or debug output it adds; and the dependencies it adds, with the cycles
+   they close. The skill then reads the diff of every changed file and keeps a
    list of what it read. The leads and the author's description say where to
    look first, not where to stop.
 3. **Count decision sites, base against head.** The rules come from the
@@ -101,7 +102,10 @@ to you, on evidence, before the code is written.
    option nothing sets, an interface with one implementation, a compatibility
    path with no outside consumer, and an old path left after its callers
    moved. A new module or class that takes the name of an existing one comes
-   to you as a question.
+   to you as a question. An added comment, type escape, or log line stays
+   when it has a reason the code cannot show, and the card names that reason;
+   the rest, such as a comment that narrates the edit, are surplus, one
+   finding per kind.
 8. **Compare with the placement,** when there is one. A placement settles
    scope, not structure, so the steps above apply to what it proposed too.
 

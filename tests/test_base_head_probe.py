@@ -62,6 +62,15 @@ class BaseHeadProbeTests(unittest.TestCase):
             self.assertIn("Base and head differ: base exit 0, head exit 1.", result.stdout, (named, result.stdout))
             self.assertIn(str(scratch / "probe.py"), (out / "probe.md").read_text())
 
+    def test_a_python_probe_run_by_path_imports_the_worktrees_code(self):
+        # Seen in eval runs: a probe saved outside the project and run as `python3 /abs/probe.py` raised
+        # ModuleNotFoundError, since Python looks in the probe's own folder, not the worktree.
+        self.probe.write_text("import shop\nprint('reached', shop.__file__)\n")
+        result = self.run_probe("--reached", "reached")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertRegex((self.out / "base.log").read_text(), r"reached \S*base-head-probe-\S*/base/shop\.py")
+        self.assertIn("PYTHONPATH", (self.out / "probe.md").read_text())
+
     def test_a_tracked_probe_named_by_a_relative_path_runs_from_the_worktree(self):
         (self.repo / "check.py").write_text("print('ran', __file__)\n")
         git(self.repo, "add", "check.py")

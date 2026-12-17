@@ -10,13 +10,12 @@ changes to the head side, tracked edits and untracked files that Git does not ig
 working-tree review. --link names a path in the checkout that the probe needs beyond committed
 files, such as node_modules or .venv, and links it into each worktree. --setup runs once in each
 worktree first. The probe command runs from the worktree's root, without a shell, with
-PROBE_SIDE set to base or head and PROBE_ROOT to the worktree. A --file probe that the worktree
-lacks, such as one in an ignored scratch folder, runs from where it was saved: the command
-argument that names it, by its path from where you ran this script or by its bare file name,
-becomes its absolute path. A Python probe run by path imports from its own folder first, and an
-editable install imports from the checkout, so start it as `env PYTHONPATH=. python3 probe.py`
-and check that the output names the worktree, not the checkout. The checkout itself is never
-written, and the worktrees are removed at the end.
+PROBE_SIDE set to base or head, PROBE_ROOT to the worktree, and PYTHONPATH starting with the
+worktree, so a Python probe run by path imports the worktree's code rather than an installed
+copy; `python3 -I` drops that. A --file probe that the worktree lacks, such as one in an
+ignored scratch folder, runs from where it was saved: the command argument that names it, by
+its path from where you ran this script or by its bare file name, becomes its absolute path. Check that the output names the worktree, not the checkout. The
+checkout itself is never written, and the worktrees are removed at the end.
 
 --file names each saved probe file: the record keeps its SHA-256, and a file that changed during
 the run is reported, since the saved file must be the one that ran. --reached names a line the
@@ -183,7 +182,8 @@ def main(argv=None):
                 (tree / linked).parent.mkdir(parents=True, exist_ok=True)
                 if not (tree / linked).exists():
                     (tree / linked).symlink_to(source, target_is_directory=source.is_dir())
-            env = {**clean_env(), "PROBE_SIDE": name, "PROBE_ROOT": str(tree), "PYTHONDONTWRITEBYTECODE": "1"}
+            env = {**clean_env(), "PROBE_SIDE": name, "PROBE_ROOT": str(tree), "PYTHONDONTWRITEBYTECODE": "1",
+                   "PYTHONPATH": os.pathsep.join(filter(None, [str(tree), os.environ.get("PYTHONPATH")]))}
             setup = run(["bash", "-c", args.setup], tree, env, args.timeout) if args.setup else None
             command, moved = locate_probes(args.command, tree, files)
             side = {"tree": "commit" + (" with the checkout's uncommitted changes" if local else ""),
@@ -241,6 +241,7 @@ def main(argv=None):
     if files:
         lines += ["Probe files:", ""] + [f"- `{path}` sha256 `{value}`" + (" (changed during the run)" if path in changed else "")
                                          for path, value in files.items()] + [""]
+    lines += ["Each side ran with PROBE_SIDE, PROBE_ROOT, and PYTHONPATH starting with its worktree.", ""]
     lines += [f"Environment: {platform.platform()}, Python {platform.python_version()} for this script, "
               f"run at {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}.", ""]
     for name, side in sides.items():

@@ -20,7 +20,7 @@ The check changes no application code or tests. It writes to a ticket only when 
 
 ## 1. Kickoff and pin
 
-Hold the kickoff round from [asking](../ASKING.md) first, with the questions the request leaves open: how much codebase familiarity to assume; the deliverable, text plus an HTML companion (recommended) or text only; whether to run straight through (recommended) or confirm the extracted requirement list before verification; and *Search for bugs?*, *Yes* (recommended), one read; *Thorough*, several independent reads at about six times the cost of one, chosen only when the user asks for it for the search for bugs; or *No*. Apply a choice the request states without asking. The first delivery states every applied choice in its `Kickoff:` line.
+Hold the kickoff round from [asking](../ASKING.md) first, with the questions the request leaves open: how much codebase familiarity to assume; the deliverable, text plus an HTML companion (recommended) or text only; whether to run straight through (recommended) or confirm the extracted requirement list before verification; and *Search for bugs?*, *Yes* (recommended), one read; *Thorough*, several independent reads at about six times the cost of one, chosen only when the user asks for it for the search for bugs; or *No*. The first delivery states every applied choice in its `Kickoff:` line.
 
 Pin `head` as a full SHA: the checkout's HEAD, or a named branch resolved to its SHA. A `base` is optional and serves attribution only. When a base is inferable, such as the merge-base of a feature branch with the default branch, find it and state it as an assumption instead of asking. Write `head`, `base` when pinned, and `repository: owner/name` in the report's front matter. Record local modifications and relevant configuration; dirty source follows the [snapshot rule](../EVIDENCE.md#capture-a-local-snapshot).
 
@@ -47,7 +47,7 @@ Done when every reachable source is atomized into quoted, linked rows, and the u
 The **feature scope** is the code that implements the requirements: the linked diffs plus the traced code. Seeds start it and tracing completes it; the base..head range is never the scope.
 
 - **Seeds:** PRs and commits linked to the sources: GitHub development links, `Fixes #N` or `Closes #N`, and ticket keys in commit messages or branch names (`git log --grep`).
-- **Trace:** for each requirement, follow its entry point (route, CLI command, UI, public API, job, or configuration) to its observable outcome. The trace finds implementing code that the links missed.
+- **Trace:** for each requirement, follow its entry point (route, CLI command, UI, public API, job, or configuration) to its observable outcome.
 - **Record** the feature scope under *Feature scope* in the report, with the linked PRs and commits and the traced entry points.
 - **Unrelated commits** in base..head stay out of the scope. One that touches traced code is an **interaction lead**: check whether it changed the requirement's outcome.
 
@@ -76,7 +76,7 @@ Done when every row's status meets the Met bar, and its evidence cell links pinn
 
 ## 5. Find delivered behavior nobody asked for
 
-Under *Nobody asked for this*, list delivered behavior inside the feature scope that no intent source supports, with the `intent-alignment` label *nobody asked for this*. A necessary implementation detail is not scope creep. A weakened check inside the scope belongs here when no source asked for it: a skipped or deleted test, a stripped assertion, a new suppression, or a lowered threshold; find-bugs' [`weakened_checks.py`](../find-bugs/scripts/weakened_checks.py) lists candidates between the base and the head.
+Under *Nobody asked for this*, list delivered behavior inside the feature scope that no intent source supports, with the `intent-alignment` label *nobody asked for this*. A weakened check inside the scope belongs here when no source asked for it: a skipped or deleted test, a stripped assertion, a new suppression, or a lowered threshold; find-bugs' [`weakened_checks.py`](../find-bugs/scripts/weakened_checks.py) lists candidates between the base and the head.
 
 Done when the section lists each such behavior with its pinned source, or states `None found:` with the scope inspected.
 

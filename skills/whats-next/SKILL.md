@@ -25,8 +25,7 @@ files, the investigation location, every note and report our skills left
 (understanding note, plan, diagnosis note, PR review guide, acceptance report,
 rework map, change card)
 with its summary line and date, local tickets, `visual-pr` tasks, Matt's
-tracker setup, and whether a local tool record exists. It reads only and
-creates nothing.
+tracker setup, and whether a local tool record exists.
 
 Add what the scan cannot see: the step this conversation just finished and the
 path or URL it reported, the decisions the user stated, and the argument when
@@ -85,11 +84,15 @@ Reply in this shape, with the real paths and URLs from the scan:
 **Also possible:** <one alternative row, and when it is the better one>
 ```
 
+When **Session** says new, follow the answer with a fenced `text` block the
+user pastes as the new session's first message: the command, the goal in one
+line, each decision already settled with where it is recorded, and the
+**Carry** paths and URLs to read first. A fresh session sees only this block
+and the files it names.
+
 Write the command as the host registers it: `/aantoniadis-skills:<name>` in
 Claude Code, `$aantoniadis-skills:<name>` in Codex, `/<name>` or
 `opencode run --command <name>` in OpenCode; an original as the tool record
-lists it, such as `/mattpocock-skills:implement` or `/implement`. Put a
-kickoff choice the conversation already settled inside the command, so the
-next skill asks less. When an original is not installed, give its install
+lists it, such as `/mattpocock-skills:implement` or `/implement`. When an original is not installed, give its install
 command and the local route instead. Name what was not checked, such as a
 tracker that could not be reached. Done when the user can paste the command.

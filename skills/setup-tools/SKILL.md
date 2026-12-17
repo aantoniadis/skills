@@ -21,7 +21,10 @@ project files stay as the user left them.
 ## 1. Discover what the work can use
 
 Read the project instructions, manifests, existing scripts, CI, and any local
-tool record. Identify the planned work from the request. Inspect the host's
+tool record. Identify the planned work from the request. While reading, list
+each check the project defines but does not run: a linter, type checker, or
+test configuration that no script, hook, or CI job calls, and a CI job that is
+disabled or allowed to fail. Step 2 tries each one. Inspect the host's
 available tools and relevant installed integrations. Prefer existing project
 commands and native host capabilities.
 
@@ -42,7 +45,8 @@ working project integration. Check a candidate's own help or documentation
 for its installed version before proposing commands.
 
 Done when each capability the planned work needs is named as usable now,
-needing preparation, or unavailable, with the reason.
+needing preparation, or unavailable, with the reason, and each check nothing
+runs is listed with where it is defined.
 
 ## 2. Try existing operations
 
@@ -73,8 +77,7 @@ For a user-invoked one, check that the file is readable, as with
 readable file is a gap.
 
 For a tool that can silently return incomplete output, compare against an
-independently known example. Inspect exit status and output using the tool's
-documented semantics. Distinguish a completed query with no matches, a test
+independently known example. Distinguish a completed query with no matches, a test
 reporting a product failure, and a tool that could not execute. Installation,
 authentication, and a passing version command establish less than this check.
 
@@ -89,8 +92,7 @@ output locations using the local-state guidance before running commands.
 
 Perform setup within the user's existing authorization. Ask only for a
 missing consequential choice or permission, with the concrete command,
-expected benefit, cost, and fallback. Continue independent work while a
-choice is pending. Give short manual instructions for sign-in or activation.
+expected benefit, cost, and fallback. Give short manual instructions for sign-in or activation.
 
 When the report checker's import error names `markdown-it-py` or
 `beautifulsoup4`, prepare the package environment, which the checker then
@@ -128,9 +130,10 @@ project; retain information that would otherwise be lost or expensive to
 reconstruct.
 
 Show the saved or reused record path, what is usable now, and any remaining
-gap. If nothing useful needed saving or persistence was unavailable, say so;
+gap. List each check the project defines but does not run, and each one that
+fails when tried, with where it is defined and its result; wiring it up or
+fixing it is the project's choice, outside this skill. If nothing useful needed saving or persistence was unavailable, say so;
 continue with session-local knowledge and let later sessions rediscover it.
-Available tools are options for later skills.
 
 Done when useful preparation is saved for reuse or its persistence limit is
 reported, and the project-file comparison is complete. Report unresolved

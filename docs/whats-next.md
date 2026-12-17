@@ -20,7 +20,10 @@ the next step.
    rows fit, it asks one question, recommendation first.
 3. **Answer.** Six lines: where you are with the evidence, the next skill,
    the command in your host's form with real paths, same or new session and
-   why, what to carry into a fresh session, and one alternative.
+   why, what to carry into a fresh session, and one alternative. When the
+   answer is a new session, a fenced block follows to paste as that session's
+   first message: the command, the goal, each settled decision with where it
+   is recorded, and the paths and URLs to read first.
 
 Prompt shapes:
 

@@ -15,12 +15,12 @@ Keep one change from eroding the design. Before the change, **place** it: say wh
 Seven rules hold for the whole task:
 
 - **One change to a rule touches one decision site.** When it would touch two, the structure is what needs changing, and that is the user's decision to make before the code is written.
-- **Restructuring the placement names is in scope. Everything else stays as it is.** This is what lets a change include the refactoring it needs without growing into a rewrite.
+- **Restructuring the placement names is in scope. Everything else stays as it is.**
 - **A check needs a producer; a fallback needs a decision.** A guard is added only with the caller, input, or stored value that produces the state it handles. A fallback or a caught error is added only where the request or the user says what the consumer should see on that failure; otherwise the error propagates. An error the change raises names what failed with the values that identify it, and keeps its cause.
 - **Data is built once, and state has one writer.** New code passes data between modules as a value with declared fields and returns a result; it does not add keys to a hash another module built, change an argument it was given, or write state another module owns.
 - **New code meets [clean structure](../CLEAN-STRUCTURE.md).** Each unit the change adds or reshapes has one responsibility and a name that says what it is for; it adds no abstraction without a second user today, and no state another module writes.
 - **A corner case that bends the design is the developer's call.** Handling a rare input or state with a flag through layers, a branch in the general path, new state, or a new abstraction waits for their choice on a corner-case card, as [corner cases](../CORNER-CASES.md) says.
-- **Facts come from the code and from runs; intent comes from the user.** Find where a rule is decided yourself. Ask which structure they want and what a consumer should see.
+- **Facts come from the code and from runs; intent comes from the user.** Ask which structure they want and what a consumer should see.
 
 When [plan-change](../plan-change/SKILL.md) or [fix-bug](../fix-bug/SKILL.md) calls the place step as a helper, hold no round of your own: return the placement for the caller's slice or fix, and pass any reshape-or-patch choice and every corner-case card back to the caller, which puts them to the user. A request, ticket, or plan with no code yet takes **Place**. A diff, a branch, a PR, or a changed working tree takes **Check**; when a placement exists for it, check against it. A change already checked at an earlier head takes **Re-check**. A change that touches one site of one rule in familiar code needs three lines of placement and no round.
 
@@ -28,7 +28,7 @@ When [plan-change](../plan-change/SKILL.md) or [fix-bug](../fix-bug/SKILL.md) ca
 
 1. **Name what the change decides.** List the rules the change adds or alters, in the project's domain words, the state it writes, the failures it can meet, the corner cases it meets, and the units it adds, each with the decision only it makes. A unit that would make none stays out of the placement: values that differ only by a constant go in one list or table, and a call goes straight to the code a wrapper would hide.
 
-2. **Find each rule's decision sites today.** Search the code for the rule's discriminators (enum values, type fields, status strings, flags, configuration keys), follow the references from each hit, and read the history of the lines that hold the rule: `git log -S'<discriminator>' --oneline`. Record every site with its pinned line. Where two sites decide the same rule, run one input through both and record whether they agree. The census reference of [untangle](../untangle/references/census.md) says how each kind of evidence is taken and what it misses. In the same search, look for existing code the change can call before proposing new code.
+2. **Find each rule's decision sites today.** Search the code for the rule's discriminators (enum values, type fields, status strings, flags, configuration keys), follow the references from each hit, and read the history of the lines that hold the rule: `git log -S'<discriminator>' --oneline`. Record every site with its pinned line. Where two sites decide the same rule, run one input through both and record whether they agree. The census reference of [untangle](../untangle/references/census.md) says how each kind of evidence is taken and what it misses.
 
 3. **Test the fit.** The change **fits** when each rule changes at one decision site, in the module that owns it. It does not fit when any of these holds:
    - the same condition, constant, or list has to change in a second file or layer;
@@ -72,7 +72,7 @@ Done when every rule the change touches has its decision sites listed with pinne
 Before step 1, read [check steps](references/check.md), which hold each step's work and what the card holds; read it again whenever its steps are no longer in your context. The steps:
 
 1. **Pin the change and open its record:** the head and its base, as [find-bugs](../find-bugs/SKILL.md) records them, the card at the investigation location, the kickoff round, and the tests run once at the head.
-2. **Take the leads on the added lines** with `special_cases.py`, `added_units.py`, `added_values.py`, `import_edges.py`, and `untested_added_lines.py`, and read the diff of every changed file; a diff too large for one session goes to [investigators](../INVESTIGATE.md) through [native delegation](../WORKERS.md).
+2. **Take the leads on the added lines** with `special_cases.py`, `added_units.py`, `added_values.py`, `added_noise.py`, `import_edges.py`, and `untested_added_lines.py`, and read the diff of every changed file; a diff too large for one session goes to [investigators](../INVESTIGATE.md) through [native delegation](../WORKERS.md).
 3. **Count decision sites, base against head.**
 4. **Account for every special case the change adds,** as [special cases](../untangle/references/special-cases.md) says.
 5. **Look at the data and state the change touches,** with `shared_data.py`.
@@ -84,7 +84,7 @@ Keep the brief this narrow. A reviewer asked to find problems always finds some,
 
 Findings that one change would remove are one finding. Name the cause, list the others as its evidence, and rank it by everything it explains: five guards on one missing value are one producer, and three lists of kinds are one type for each value.
 
-When applying fixes, a fix deletes, moves, reuses, or returns a value in place of changing one. It adds no abstraction, no check, and no test for a state nothing produces. Rerun the tests after each fix, and leave anything that changes behavior or reaches outside the change as a finding.
+When applying fixes, a fix deletes, moves, reuses, or returns a value in place of changing one. Rerun the tests after each fix, and leave anything that changes behavior or reaches outside the change as a finding.
 
 Hold every proposed fix and every option of the card to the same test as the change: run the fit test of Place step 3 on it before delivery. An option that adds a site for a rule another problem of the card gathers says so, and names that problem's owner as the place for it.
 
@@ -92,7 +92,7 @@ Deliver the findings in the change card, as [check steps](references/check.md) s
 
 When the same kind of finding appears in a second change to the project, counted as a finding of this check plus a pinned earlier commit or an earlier card that shows the same kind, propose the matching line for the project's instructions, or a check the project runs. Read [house rules](references/house-rules.md) before you word it, and write the proposal under `### House rule` in *The plan*: the line, where it applies, why, and the two occurrences. Write it into the project only within authorization, as [asking](../ASKING.md) says.
 
-Done when every rule the change touches has its sites counted at base and head, every added special case has a producer or is a finding, every added dependency with a note has its reason or is a finding, every added unit has the decision it makes or is a finding, every changed file is read or listed as not inspected, the tests' result at the head is recorded, and the delivery says what was checked and what was not.
+Done when every rule the change touches has its sites counted at base and head, every added special case has a producer or is a finding, every added dependency with a note has its reason or is a finding, every added unit has the decision it makes or is a finding, every comment, type escape, and log line `added_noise.py` listed has its reason or is a finding, every changed file is read or listed as not inspected, the tests' result at the head is recorded, and the delivery says what was checked and what was not.
 
 ## Re-check
 

@@ -23,6 +23,8 @@ kind: understanding-note
 
 {{when_a_diagram_helps_include_takeaway_evidence_label_and_source_map_per_EVIDENCE.md}}
 
+{{for_onboarding_what_never_happens_dependencies_and_paths_that_do_not_exist_each_with_the_search_that_shows_it_and_its_inspected_boundary_otherwise_remove}}
+
 ## Walkthrough
 
 {{when_concrete_values_help_follow_one_labeled_request_or_record_through_the_steps_distinguishing_observed_values_from_illustrative_ones}}

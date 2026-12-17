@@ -10,7 +10,11 @@ are sufficient; use this skill when reusable preparation or repair would help.
 ## How it works
 
 1. **Discover.** Read project configuration, scripts, CI, existing instructions,
-   and the current host's tools. Select capabilities that fit the work.
+   and the current host's tools. Select capabilities that fit the work. List
+   each check the project defines but does not run: a linter, type checker, or
+   test configuration that no script, hook, or CI job calls, and a CI job that
+   is disabled or allowed to fail. Step 2 tries each one, and the report names
+   it with its result; wiring it up or fixing it is the project's choice.
 2. **Try existing operations.** Run a small relevant operation through the
    interface the next skill will use. Record what worked and its limits.
 3. **Prepare gaps and verify.** Reuse existing environments and supported

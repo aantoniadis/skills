@@ -39,7 +39,13 @@ by whom, on what evidence.
    acceptance outcomes, and checks. Missing consequential choices block their
    slices; planned implementation tests alone do not block a settled plan.
    At the tested-contract depth, an unproven, undecided, and unaccepted
-   contract clause blocks the slices that rely on it.
+   contract clause blocks the slices that rely on it. Each check under
+   Verification is a command with its expected result that an agent can run,
+   or manual steps for a person with what they should see. Before delivery,
+   `render_page.py --check` refuses a decision or slice field that leaves the
+   work open with filler such as *TBD*, *handle edge cases*, or *add tests*;
+   the field names the case, check, or test, or the gap moves to Open
+   questions.
 5. **Handoff.** Produce self-contained specs or tickets when selected, or
    hand you Matt's `to-spec` and `to-tickets` command when you want their
    format and publication; those originals are user-invoked and synthesize

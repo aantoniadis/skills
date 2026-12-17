@@ -214,8 +214,7 @@ principle the target restores could be checked on every change.
 
 SOLID applied without a second case produces the indirection that YAGNI
 forbids. Until the second case exists, YAGNI wins: the target says which
-future case would earn the abstraction, and adds nothing for it. A
-principle is not a count of patterns. A target that adds interfaces,
+future case would earn the abstraction, and adds nothing for it. A target that adds interfaces,
 factories, or layers and removes no branch, state, or decision site is
 surplus, whatever principle it cites.
 

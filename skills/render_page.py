@@ -1629,6 +1629,32 @@ def check_verification(source):
     raise_all(problems)
 
 
+# Filler in a plan's decision and slice fields leaves the implementer to decide what the plan should say.
+PLAN_FIELDS = re.compile(r"^\*\*(Choice|Preserved|Acceptance|Scope|Placement|Depends on|Verification):\*\*(.*)$")
+PLAN_FILLER = re.compile(r"\bTBD\b|\bTODO\b|\bto be (?:determined|decided)\b|\bhandle (?:all |any )?(?:edge|corner) cases\b"
+                         r"|\b(?:appropriate|proper|necessary|relevant) (?:validation|error handling|checks?|tests?)\b"
+                         r"|\bas (?:needed|appropriate|necessary|required)\b|\b(?:add|write) (?:appropriate |more |some )?tests"
+                         r"(?: for (?:the above|this|these|it))?(?=[.;,)]|$)|\betc\b|\band so on\b", re.I)
+
+
+def check_plan_wording(source):
+    """A plan, the note with a Delivery slices section, names the case, check, or test in each decision and slice
+    field; a gap goes to Open questions. Checks the listed phrases only, not whether a field is specific."""
+    if not re.search(r"^## Delivery slices\s*$", source, re.M):
+        return
+    problems, heading = [], ""
+    for line in source.splitlines():
+        if line.startswith("#"):
+            heading = line.lstrip("# ").strip()
+            continue
+        field = PLAN_FIELDS.match(line.strip())
+        filler = field and PLAN_FILLER.search(re.sub(r"`[^`]*`", "", field.group(2)))
+        if filler:
+            problems.append(f"Plan: {field.group(1)} under {heading!r} says {filler.group(0)!r}, which leaves the work open. "
+                            "Name the case, check, or test, or move the gap to Open questions.")
+    raise_all(problems)
+
+
 def check_bug_probes(document, bugs, rows):
     """One Verification row links #possible-bugs, and its result retains the actual evidence origin (report-format.md)."""
     probes = [row for row in rows if any(link["href"] == "#" + slug(BUG_SECTION) for link in row[0].find_all("a", href=True))]
@@ -2262,7 +2288,7 @@ def markdown_problems(source, note):
     """The checks a Markdown note passes with or without its page."""
     problems = []
     for check_one, *args in ((check_prompts, source), (check_claims, source), (check_names, source), (check_attention, source),
-                             (check_opening, source), (check_learning_plan, source), (check_rework_map, source), (structure_view.check, source), (check_verification, source), (check_diagrams, source, note)):
+                             (check_opening, source), (check_learning_plan, source), (check_plan_wording, source), (check_rework_map, source), (structure_view.check, source), (check_verification, source), (check_diagrams, source, note)):
         keep(problems, check_one, *args)
     keep(problems, check_bug_cards, source, note, required=False)
     return problems

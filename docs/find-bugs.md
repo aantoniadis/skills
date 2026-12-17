@@ -21,7 +21,8 @@ head, the same at the base, or documented intent. A confirmed small change
 is delivered as a minor observation. `evals/thorough-focus/` records how
 focused finders compared with three general finders on four public pull
 requests. Neither depth is a completeness claim: the
-delivery says how many reads searched the change.
+delivery says how many reads searched the change, and that another read, or a
+higher effort level such as Claude Code's `/effort high`, can find more.
 
 ## How it works
 

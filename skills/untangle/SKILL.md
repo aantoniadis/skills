@@ -14,8 +14,8 @@ Produce the **rework map** of one component, so its code reads and changes easil
 
 Three rules hold for the whole task:
 
-- **Relationships come from tools and runs.** Record a call, a dependency, or "this input reaches that line" from a resolver, a search result, or an execution, and keep the command. Names, groupings, and explanations are yours to write. A relationship taken from a comment, a name, or your reading alone carries the label *inferred*.
-- **The user supplies intent; you supply facts.** Answer every question the code, its history, or a run can answer. Ask the user what only a person knows: why something exists, whether a behavior is intended, which flows matter, and which design they want. Write each answer into the map, so a later session reads it instead of asking again.
+- **Relationships come from tools and runs.** Record a call, a dependency, or "this input reaches that line" from a resolver, a search result, or an execution, and keep the command. A relationship taken from a comment, a name, or your reading alone carries the label *inferred*.
+- **The user supplies intent; you supply facts.** Answer every question the code, its history, or a run can answer. Ask the user what only a person knows: why something exists, whether a behavior is intended, which flows matter, and which design they want.
 - **What nobody can explain stays.** A guard, fallback, or branch whose reason is unknown is kept and listed as a question. A removal is proposed only on the evidence [special cases](references/special-cases.md) requires.
 
 Steps 2 to 4 describe the component. Judgment starts at step 5, so the user corrects a description before reading an argument built on it. The honest result may be small: when the structure is sound, say so, and deliver the map, the behavior no test protects, and the questions.
@@ -76,7 +76,7 @@ Write what you found as **problems**, as [map format](references/map-format.md#p
 
 Classify every special case that has a row in the map, as the step details say. One that is *reached* and whose handling bends the design, as [corner cases](../CORNER-CASES.md) lists, is a **corner case**, the third kind of problem; until the user chooses, it stays as it is.
 
-**Behavior to decide** is what the component does that may be wrong or unwanted, such as two sites that give different results for the same input. It gets no structure name; its fix is a handoff to [fix-bug](../fix-bug/SKILL.md) or [plan-change](../plan-change/SKILL.md), as the step details say, and these problems come last.
+**Behavior to decide** is what the component does that may be wrong or unwanted, such as two sites that give different results for the same input. It gets no structure name; its fix is a handoff to [fix-bug](../fix-bug/SKILL.md) or [plan-change](../plan-change/SKILL.md), as the step details say.
 
 Rank the structure problems and corner cases by what they cost today: how many places one change to the rule must touch, and how often the rule itself has changed. Problems that one change would remove are one problem, with the cause named and the others as its evidence.
 

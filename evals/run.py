@@ -5,7 +5,7 @@
 skills need, so this runner reads the same case files (prompt.md frontmatter,
 case.yaml scaffold_script, graders/*.md) and runs them unsandboxed.
 
-  python3 evals/run.py --plugin-dir <checkout> --out <dir> [--case <glob>] [--runs 3] [--model M]
+  python3 evals/run.py --plugin-dir <checkout> --out <dir> [--case <glob>[,<glob>...]] [--runs 3] [--model M]
                        [--effort LEVEL] [--hooks] [-j 4]
 
 Each run is an unsandboxed `claude -p` session with Bash, as you, on your
@@ -16,7 +16,9 @@ file_exists (path glob over files the run created), files_unchanged (match: a re
 the relative paths of files the scaffold created; fails when one changed or vanished),
 llm (body is the rubric; judged once by --judge-model, on the final message alone, so a condition that code can
 check belongs in one of the other types). Here "trace" is what the agent wrote and ran (assistant text
-and tool inputs), never tool results, so text it only read cannot match.
+and tool inputs), never tool results, so text it only read cannot match. A regex or llm grader with
+`file: <glob>` reads the files the run created that match the glob, in place of the final message;
+none matching is a failure.
 
 A grid shows P, F, or E. E is no grade: the agent run stopped on an API error, such as a usage
 limit, or the judge gave no verdict. Run those cases again, or --regrade for a judge's E.
@@ -119,14 +121,30 @@ def judge(rubric, final, model):
     return (verdicts[-1] == "PASS" if verdicts else None), out[:300] or "the judge returned nothing"
 
 
-def grade(graders, final, trace, tool_calls, created, judge_model, changed=()):
+def created_text(work, created, pattern):
+    """The created files that match pattern, each under its path, or None when none match."""
+    hits = [f for f in created if fnmatch.fnmatch(f, pattern)]
+    if not hits or work is None:
+        return None
+    return "\n\n".join(f"## {f}\n\n" + (Path(work) / f).read_text(errors="replace") for f in hits)
+
+
+def grade(graders, final, trace, tool_calls, created, judge_model, changed=(), work=None):
     results = {}
     for name, meta, body in graders:
         kind = meta["type"]
+        if meta.get("file") and kind in ("regex", "llm"):
+            text = created_text(work, created, meta["file"])
+            if text is None:
+                results[name] = {"passed": False, "why": f"no created file matches {meta['file']}"}
+                continue
+            message, actions = text, text
+        else:
+            message, actions = final, trace
         if kind == "regex":
             flags = re.I if "i" in meta.get("flags", "") else 0
             flags |= re.M if "m" in meta.get("flags", "") else 0
-            hit = re.search(meta["pattern"], trace if meta.get("target") == "trace" else final, flags) is not None
+            hit = re.search(meta["pattern"], actions if meta.get("target") == "trace" else message, flags) is not None
             ok, why = (not hit, "absent") if meta.get("match") == "not_contains" else (hit, "matched" if hit else "no match")
         elif kind == "tool_used":
             count = sum(1 for tool, args in tool_calls if tool == meta["tool"]
@@ -141,7 +159,7 @@ def grade(graders, final, trace, tool_calls, created, judge_model, changed=()):
             hits = [f for f in changed if re.search(meta["match"], f)]
             ok, why = not hits, ", ".join(hits[:3]) or "unchanged"
         elif kind == "llm":
-            ok, why = judge(body, final, judge_model)
+            ok, why = judge(body, message, judge_model)
             if ok is None:
                 results[name] = {"passed": False, "error": True, "why": "no verdict: " + why}
                 continue
@@ -151,7 +169,7 @@ def grade(graders, final, trace, tool_calls, created, judge_model, changed=()):
     return results
 
 
-def regrade_saved(results, cases, judge_model, jobs):
+def regrade_saved(results, cases, judge_model, jobs, args_out="."):
     """Re-judge the llm graders of the saved runs whose case is selected. Runs of other cases keep
     their grades, so regrading one case never drops another's results."""
     by_name = {c["name"]: c for c in cases}
@@ -160,7 +178,8 @@ def regrade_saved(results, cases, judge_model, jobs):
         if r.get("api_error"):
             return r  # the agent never finished: only a new run can grade it
         llm = [g for g in by_name[r["case"]]["graders"] if g[1]["type"] == "llm"]
-        r["graders"].update(grade(llm, r["final"], "", [], [], judge_model))
+        work = Path(args_out) / f"{r['case']}-{r['run']}"
+        r["graders"].update(grade(llm, r["final"], "", [], r.get("created", []), judge_model, work=work))
         return r
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         list(pool.map(regrade, [r for r in results if r["case"] in by_name]))
@@ -200,7 +219,7 @@ def run_one(case, run, args):
         graders = {name: {"passed": False, "error": True, "why": f"the agent run stopped: {info['api_error']}"}
                    for name, *_ in case["graders"]}
     else:
-        graders = grade(case["graders"], final, trace, tool_calls, created, args.judge_model, changed)
+        graders = grade(case["graders"], final, trace, tool_calls, created, args.judge_model, changed, work)
     return {"case": case["name"], "run": run, **info, "final": final, "created": created, "changed": changed,
             "graders": graders}
 
@@ -211,7 +230,7 @@ def main():
     parser.add_argument("--out", required=True, help="new directory for workspaces, streams and results.json")
     parser.add_argument("--regrade", action="store_true",
                         help="re-judge the llm graders of an existing --out with the current rubrics; no agent runs")
-    parser.add_argument("--case", default="*")
+    parser.add_argument("--case", default="*", help="a glob over case names, or several separated by commas")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
@@ -221,10 +240,10 @@ def main():
     parser.add_argument("-j", "--jobs", type=int, default=4)
     args = parser.parse_args()
     cases = [load_case(d) for d in sorted(EVALS.iterdir())
-             if (d / "prompt.md").exists() and fnmatch.fnmatch(d.name, args.case)]
+             if (d / "prompt.md").exists() and any(fnmatch.fnmatch(d.name, g) for g in args.case.split(","))]
     out = Path(args.out) / "results.json"
     if args.regrade:
-        results = regrade_saved(json.loads(out.read_text()), cases, args.judge_model, args.jobs)
+        results = regrade_saved(json.loads(out.read_text()), cases, args.judge_model, args.jobs, args.out)
     else:
         if not args.plugin_dir:
             parser.error("--plugin-dir is required unless --regrade")

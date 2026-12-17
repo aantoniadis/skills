@@ -5,7 +5,7 @@
 skills need, so this runner reads the same case files (prompt.md frontmatter,
 case.yaml scaffold_script, graders/*.md) and runs them unsandboxed.
 
-  python3 evals/run.py --plugin-dir <checkout> --out <dir> [--case <glob>] [--runs 3] [--model M]
+  python3 evals/run.py --plugin-dir <checkout> --out <dir> [--case <glob>[,<glob>...]] [--runs 3] [--model M]
                        [--effort LEVEL] [--hooks] [-j 4]
 
 Each run is an unsandboxed `claude -p` session with Bash, as you, on your
@@ -230,7 +230,7 @@ def main():
     parser.add_argument("--out", required=True, help="new directory for workspaces, streams and results.json")
     parser.add_argument("--regrade", action="store_true",
                         help="re-judge the llm graders of an existing --out with the current rubrics; no agent runs")
-    parser.add_argument("--case", default="*")
+    parser.add_argument("--case", default="*", help="a glob over case names, or several separated by commas")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
@@ -240,7 +240,7 @@ def main():
     parser.add_argument("-j", "--jobs", type=int, default=4)
     args = parser.parse_args()
     cases = [load_case(d) for d in sorted(EVALS.iterdir())
-             if (d / "prompt.md").exists() and fnmatch.fnmatch(d.name, args.case)]
+             if (d / "prompt.md").exists() and any(fnmatch.fnmatch(d.name, g) for g in args.case.split(","))]
     out = Path(args.out) / "results.json"
     if args.regrade:
         results = regrade_saved(json.loads(out.read_text()), cases, args.judge_model, args.jobs, args.out)

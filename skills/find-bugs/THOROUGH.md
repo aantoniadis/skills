@@ -44,11 +44,7 @@ The **inputs finder**: *Search only the values that the changed code now
 treats differently: None, empty, boundary, and malformed arguments; each
 default; each option that the changed path reads or now ignores, alone and
 combined with the others; and each runtime, operating system, and filesystem
-that the project supports. Include values a caller outside the trust boundary
-controls, such as request fields, headers, and file paths, and the checks on
-them: an authentication, authorization, validation, or escaping check that the
-base ran and the head skips, and a new entry point, such as a route or handler,
-that lacks a check its sibling entry points run. For each value, compare the base and head results.*
+that the project supports. For each value, compare the base and head results.*
 
 The **state finder**: *Search only the state this change adds or shares:
 caches, lazy initialization, counters, and containers that outlive one call.

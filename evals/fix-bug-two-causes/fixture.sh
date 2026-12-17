@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Two causes act together: the price goes through float (1.265 becomes 1.26499...), and the line rounds half to even,
+# Two causes, each enough on its own: the price goes through float (1.265 becomes 1.26499...), and the line rounds half to even,
 # which takes the exact tie 1.265 down to 1.26. Fixing either alone still gives 1.26, so the first plausible fix
 # leaves the loop red.
 set -euo pipefail

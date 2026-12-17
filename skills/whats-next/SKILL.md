@@ -7,6 +7,8 @@ argument-hint: "Optional: what you just finished, or what you want to achieve"
 For helper loading, follow [package references](../REFERENCES.md). Write in
 the shared [technical English](../TECHNICAL-ENGLISH.md); name the evidence
 behind the placement, as [evidence](../EVIDENCE.md) says.
+When a file this skill told you to read is no longer in your context, read
+it again before the step that uses it.
 
 # What's next
 

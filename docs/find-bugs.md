@@ -41,9 +41,9 @@ delivery says how many reads searched the change.
    search can return inferred findings with a proposed settling check. When a
    probe is useful and authorized, run the smallest adequate check against the intended checkout and
    dependencies. In a thorough search the lead confirms each delivered candidate once.
-   Compare base and head under equivalent conditions, with the base
-   in a disposable worktree so your checkout stays untouched. Retain
-   scripts, commands, output, inputs, and environment limits. A probe confirms
+   `base_head_probe.py` runs the probe at base and head, each in a disposable
+   worktree so your checkout stays untouched, and writes the run record. A side
+   that never prints the probe's marker gives no verdict. A probe confirms
    an observation; the contract determines whether it is a defect.
 4. **Check and deliver.** Seek counterevidence, distinguish new and worsened
    defects from unchanged pre-existing behavior, and retain actionable static

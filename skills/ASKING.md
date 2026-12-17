@@ -64,6 +64,10 @@ its scope.
 For publication, use the authorization already supplied for the destination
 and content. If it is missing, show the concrete draft and destination before
 asking. A recommendation, silence, or a worker's answer is not permission.
+Before any part of a note leaves the machine, as a comment, a post, a ticket
+change, or a published page, its page check passes and a
+[second reader](FRESH-REVIEW.md) compares each claim that leaves with its line
+or run.
 For consequential decisions, distinguish explicit agreement from an authorized
 autopilot policy or an assumption that remains open.
 

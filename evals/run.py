@@ -5,7 +5,8 @@
 skills need, so this runner reads the same case files (prompt.md frontmatter,
 case.yaml scaffold_script, graders/*.md) and runs them unsandboxed.
 
-  python3 evals/run.py --plugin-dir <checkout> --out <dir> [--case <glob>] [--runs 3] [--model M] [-j 4]
+  python3 evals/run.py --plugin-dir <checkout> --out <dir> [--case <glob>] [--runs 3] [--model M]
+                       [--effort LEVEL] [--hooks] [-j 4]
 
 Each run is an unsandboxed `claude -p` session with Bash, as you, on your
 machine. Run it only on this repository's own plugin and cases.
@@ -16,6 +17,13 @@ the relative paths of files the scaffold created; fails when one changed or vani
 llm (body is the rubric; judged once by --judge-model, on the final message alone, so a condition that code can
 check belongs in one of the other types). Here "trace" is what the agent wrote and ran (assistant text
 and tool inputs), never tool results, so text it only read cannot match.
+
+A grid shows P, F, or E. E is no grade: the agent run stopped on an API error, such as a usage
+limit, or the judge gave no verdict. Run those cases again, or --regrade for a judge's E.
+
+Runs load no user or project settings, so none of their hooks run. The plugin's own hooks stay off
+too, so the cases measure the skills' prose, which every host gets; --hooks turns the plugin's hooks
+on, as Claude Code runs them.
 """
 import argparse
 import concurrent.futures
@@ -65,12 +73,16 @@ def digests(root):
 
 
 def parse_stream(path):
-    final, written, tool_calls, info = "", [], [], {}
+    """A background agent can wake the session after it delivered, so a run can end more than one turn:
+    the final message is every turn's closing message, in order, as the user saw them."""
+    finals, written, tool_calls, info, blocks = [], [], [], {}, 0
     for line in path.read_text(errors="replace").splitlines():
         try:
             event = json.loads(line)
         except ValueError:
             continue
+        if event.get("subtype") == "hook_response" and re.search(r'"decision":\s*"block"', event.get("stdout") or ""):
+            blocks += 1
         if event.get("type") == "assistant":
             for item in event["message"]["content"]:
                 if item.get("type") == "text":
@@ -79,9 +91,18 @@ def parse_stream(path):
                     tool_calls.append((item["name"], json.dumps(item["input"])))
                     written.append(json.dumps(item["input"]))
         elif event.get("type") == "result":
-            final = event.get("result") or ""
-            info = {k: event.get(k) for k in ("num_turns", "total_cost_usd", "is_error")}
-    return final, "\n".join(written), tool_calls, info
+            finals.append(event.get("result") or "")
+            stopped = info.get("api_error")
+            if event.get("terminal_reason") == "api_error":
+                stopped = event.get("api_error") or event.get("api_error_type") or "api_error"
+            info = {"num_turns": (info.get("num_turns") or 0) + (event.get("num_turns") or 0),
+                    "total_cost_usd": event.get("total_cost_usd"),  # cumulative over the session
+                    "is_error": bool(info.get("is_error") or event.get("is_error"))}
+            if stopped:
+                info["api_error"] = stopped
+    if blocks:
+        info["hook_blocks"] = blocks  # with --hooks: how often a hook sent the agent back
+    return "\n\n".join(f for f in finals if f), "\n".join(written), tool_calls, info
 
 
 def judge(rubric, final, model):
@@ -95,7 +116,7 @@ def judge(rubric, final, model):
                           "--max-turns", "1", "--settings", '{"disableAllHooks":true}'],
                          input=prompt, capture_output=True, text=True, timeout=300).stdout.strip()
     verdicts = re.findall(r"VERDICT:\s*(PASS|FAIL)", out)
-    return bool(verdicts) and verdicts[-1] == "PASS", out[:300]
+    return (verdicts[-1] == "PASS" if verdicts else None), out[:300] or "the judge returned nothing"
 
 
 def grade(graders, final, trace, tool_calls, created, judge_model, changed=()):
@@ -121,6 +142,9 @@ def grade(graders, final, trace, tool_calls, created, judge_model, changed=()):
             ok, why = not hits, ", ".join(hits[:3]) or "unchanged"
         elif kind == "llm":
             ok, why = judge(body, final, judge_model)
+            if ok is None:
+                results[name] = {"passed": False, "error": True, "why": "no verdict: " + why}
+                continue
         else:
             ok, why = False, f"unsupported grader type {kind}"
         results[name] = {"passed": ok, "why": why}
@@ -133,12 +157,29 @@ def regrade_saved(results, cases, judge_model, jobs):
     by_name = {c["name"]: c for c in cases}
 
     def regrade(r):
+        if r.get("api_error"):
+            return r  # the agent never finished: only a new run can grade it
         llm = [g for g in by_name[r["case"]]["graders"] if g[1]["type"] == "llm"]
         r["graders"].update(grade(llm, r["final"], "", [], [], judge_model))
         return r
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         list(pool.map(regrade, [r for r in results if r["case"] in by_name]))
     return results
+
+
+def agent_command(case, args):
+    """The `claude -p` command for one run. With no setting sources, no user or project hook runs;
+    disableAllHooks turns the plugin's hooks off too, unless --hooks."""
+    command = ["claude", "-p", case["prompt"], "--plugin-dir", args.plugin_dir, "--model", args.model,
+               "--setting-sources", "", "--strict-mcp-config",
+               "--allowedTools", case["tools"], "--disallowedTools", "Bash(gh:*),Bash(git push:*)",
+               "--permission-mode", "acceptEdits", "--max-turns", case["max_turns"],
+               "--output-format", "stream-json", "--verbose"]
+    if not args.hooks:
+        command += ["--settings", '{"disableAllHooks":true}']
+    if args.effort:
+        command += ["--effort", args.effort]
+    return command
 
 
 def run_one(case, run, args):
@@ -149,18 +190,19 @@ def run_one(case, run, args):
     before = digests(work)
     stream = work.parent / f"{work.name}.jsonl"
     with open(stream, "w") as out:
-        subprocess.run(["claude", "-p", case["prompt"], "--plugin-dir", args.plugin_dir, "--model", args.model,
-                        "--setting-sources", "", "--settings", '{"disableAllHooks":true}', "--strict-mcp-config",
-                        "--allowedTools", case["tools"], "--disallowedTools", "Bash(gh:*),Bash(git push:*)",
-                        "--permission-mode", "acceptEdits", "--max-turns", case["max_turns"],
-                        "--output-format", "stream-json", "--verbose"],
-                       cwd=work, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.DEVNULL, timeout=3600)
+        subprocess.run(agent_command(case, args), cwd=work, stdin=subprocess.DEVNULL, stdout=out,
+                       stderr=subprocess.DEVNULL, timeout=3600)
     final, trace, tool_calls, info = parse_stream(stream)
     after = digests(work)
     created = sorted(set(after) - set(before))
     changed = sorted(path for path, digest in before.items() if after.get(path) != digest)
+    if info.get("api_error"):
+        graders = {name: {"passed": False, "error": True, "why": f"the agent run stopped: {info['api_error']}"}
+                   for name, *_ in case["graders"]}
+    else:
+        graders = grade(case["graders"], final, trace, tool_calls, created, args.judge_model, changed)
     return {"case": case["name"], "run": run, **info, "final": final, "created": created, "changed": changed,
-            "graders": grade(case["graders"], final, trace, tool_calls, created, args.judge_model, changed)}
+            "graders": graders}
 
 
 def main():
@@ -172,6 +214,9 @@ def main():
     parser.add_argument("--case", default="*")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--model", default="claude-opus-5-5")
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
+                        help="the agent's effort; the model's default when omitted")
+    parser.add_argument("--hooks", action="store_true", help="run the plugin's hooks, as Claude Code does")
     parser.add_argument("--judge-model", default="claude-sonnet-5-5")
     parser.add_argument("-j", "--jobs", type=int, default=4)
     args = parser.parse_args()
@@ -189,18 +234,28 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
             results = list(pool.map(lambda job: run_one(*job, args), jobs))
     out.write_text(json.dumps(results, indent=1))
-    failed = 0
+    print("\n".join(summary(cases, results)))
+    return 1 if any(r["graders"][name].get("error") or not r["graders"][name]["passed"]
+                    for r in results for name in r["graders"]) else 0
+
+
+def summary(cases, results):
+    """Each case's cost and a P, F, or E grid per grader, then a line for any E."""
+    lines, errors = [], 0
     for case in cases:
         runs = [r for r in results if r["case"] == case["name"]]
         if not runs:
             continue  # --regrade without --case: cases the saved results never ran
-        cost = sum(r.get("total_cost_usd") or 0 for r in runs)
-        print(f"{case['name']}  ${cost:.2f}")
+        lines.append(f"{case['name']}  ${sum(r.get('total_cost_usd') or 0 for r in runs):.2f}")
         for name, *_ in case["graders"]:
-            grid = "".join("P" if r["graders"][name]["passed"] else "F" for r in runs)
-            failed += grid.count("F")
-            print(f"  {name:28} {grid}")
-    return 1 if failed else 0
+            grid = "".join("E" if r["graders"][name].get("error") else "P" if r["graders"][name]["passed"] else "F"
+                           for r in runs)
+            errors += grid.count("E")
+            lines.append(f"  {name:28} {grid}")
+    if errors:
+        lines.append(f"{errors} E: no grade, because an agent run stopped on an API error or the judge gave no "
+                     "verdict. Run those cases again, or --regrade for a judge's E.")
+    return lines
 
 
 if __name__ == "__main__":

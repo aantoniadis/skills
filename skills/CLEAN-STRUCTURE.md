@@ -19,7 +19,6 @@ when its check passes, not when a pattern is present.
 
 - [The principles](#the-principles)
 - [Leads, not verdicts](#leads-not-verdicts)
-- [Forms in common languages](#forms-in-common-languages)
 - [When principles pull apart](#when-principles-pull-apart)
 - [Applying them to a target](#applying-them-to-a-target)
 
@@ -93,7 +92,8 @@ when its check passes, not when a pattern is present.
 7. **Minimal shared state.** A value is built once and not changed after it
    is handed over. Each piece of state has one writer, and readers get it
    through that writer. No global, class-level variable, or context field
-   holds what an argument could carry. In the code that means:
+   holds what an argument could carry. In the code that means, in the form
+   the language offers and the project's own convention already uses:
    - data passed between modules is an immutable value type with declared
      fields, checked once where it is built;
    - a change makes a new value, through a copy with the field changed,
@@ -209,29 +209,6 @@ checks already enforce, such as a lint rule, a type checker, or an
 architecture test, is not reported again. Read those checks first, build on
 the patterns the project already uses, and propose a new rule where a
 principle the target restores could be checked on every change.
-
-## Forms in common languages
-
-Use the form the language offers. Where the project already has a
-convention, such as a style guide or a lint configuration, follow it.
-
-- **An immutable value with declared fields:** a record in Java or C#; a
-  `data class` with `val` fields in Kotlin; a frozen data class or
-  `NamedTuple` in Python; a `readonly` type or `Readonly<T>` in TypeScript; a
-  struct without `mut` in Rust; a frozen `Data` or `Struct` in Ruby.
-- **A copy with one field changed:** `with` methods or a builder in Java;
-  `copy(...)` in Kotlin; `with` expressions in C#; `dataclasses.replace` in
-  Python; the spread `{...value, field}` in TypeScript; struct update syntax
-  in Rust.
-- **A read-only collection:** `List.copyOf` and `List.of` in Java;
-  `tuple` or `frozenset` in Python; `ReadonlyArray` in TypeScript.
-- **Absence in the type:** `Optional<T>` in Java, used through `map`,
-  `orElse`, and `orElseThrow` rather than `get`; `T?` in Kotlin and C#;
-  `T | None` in Python; `T | undefined` in TypeScript; `Option<T>` in Rust.
-- **An exhaustive match over a closed type:** a sealed interface with a
-  `switch` that has no `default` in Java; a sealed class with `when` in
-  Kotlin; a `match` ending in `assert_never` in Python; a union with a
-  `never` check in TypeScript; `match` on an enum in Rust.
 
 ## When principles pull apart
 

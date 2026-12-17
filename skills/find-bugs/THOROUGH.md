@@ -72,7 +72,7 @@ While the finders run, run these yourself, once for the whole search. Each
 result you keep is a candidate from finder `lead`.
 
 - The static deltas, as step 2 says.
-- `weakened_checks.py`, as step 2 says.
+- `weakened_checks.py`, as [leads](references/leads.md#weakened-checks) says.
 - The base's tests against the head. In a disposable worktree at the head,
   restore the test files that the change edits or deletes to their base
   versions: `git -C <worktree> checkout <base> -- <test files>`. Run those
@@ -104,7 +104,10 @@ one of three grounds and then the evidence for it:
 Merge candidates that share a location and mechanism, keep every distinct
 trigger, and list a merged row's finders on the row it merged into. A
 candidate from one finder is as likely real as one from several: confirm it
-in step 3, do not vote. A small consequence is not a ground for a drop: a
+in step 3, do not vote. There, run one probe yourself for each delivered
+candidate, at base and head: the probe a finder saved, or for an *inferred*
+candidate the probe the finder named. A merged row shares the probe of the
+row it merged into. A small consequence is not a ground for a drop: a
 behavior that the head shows and the base does not stays `delivered`, and you
 deliver it under `## Minor observations`, naming why it is minor.
 

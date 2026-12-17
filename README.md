@@ -51,6 +51,11 @@ OpenCode loads the plugin from `opencode.json`, from Git or from a checkout:
 
 Start a new session after an install or update.
 
+In Claude Code the plugin also brings a hook. Before Claude stops, it runs the
+page check on each note the session wrote, and sends the problems back once
+for each version of a note, at most three times. Codex and OpenCode follow
+the same rule from the skill text.
+
 **Updates.** Every merge to the default branch is a release. Codex reinstalls
 the plugin when it starts on new commits. Claude Code updates by hand, or on
 its own once auto-update is on for the `aantoniadis` marketplace under

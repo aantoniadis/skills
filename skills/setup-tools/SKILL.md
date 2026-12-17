@@ -7,6 +7,8 @@ argument-hint: "Optional: the project directory, or the skills you plan to run h
 For helper loading, follow [package references](../REFERENCES.md). Write in
 the shared [technical English](../TECHNICAL-ENGLISH.md), with results bounded
 by their [evidence](../EVIDENCE.md).
+When a file this skill told you to read is no longer in your context, read
+it again before the step that uses it.
 
 # Set up tools
 

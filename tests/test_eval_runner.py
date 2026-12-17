@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -60,6 +62,90 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertTrue(passed)
         self.assertIn("Decide from the rubric's PASS and FAIL conditions alone.", seen["prompt"])
         self.assertTrue(seen["prompt"].endswith("## Final message\n\nThe CLI breaks."))
+
+    def test_every_case_loads_and_a_route_case_passes_only_its_own_skill(self):
+        cases = [run.load_case(p.parent) for p in sorted((ROOT / "evals").glob("*/prompt.md"))]
+        self.assertTrue(all(c["graders"] for c in cases))
+        routes = [c for c in cases if c["name"].startswith("route-")]
+        self.assertGreaterEqual(len(routes), 7)
+        for case in routes:
+            skill = case["name"].removeprefix("route-")
+            for name in (skill, "aantoniadis-skills:" + skill):
+                call = [("Skill", '{"skill": "%s"}' % name)]
+                self.assertTrue(run.grade(case["graders"], "", "", call, [], "")["invoked"]["passed"], name)
+            other = [("Skill", '{"skill": "aantoniadis-skills:explain-%s"}' % skill)]
+            self.assertFalse(run.grade(case["graders"], "", "", other, [], "")["invoked"]["passed"])
+
+    def test_a_run_woken_after_delivery_is_graded_on_every_closing_message(self):
+        # Seen in an untangle run: a background second reader woke the session after delivery, and the
+        # last closing message was a two-line note, so the judge never saw the delivered map.
+        events = [{"type": "result", "result": "The second reader is still checking.", "num_turns": 40,
+                   "total_cost_usd": 5.9},
+                  {"type": "result", "result": "## Map\n\nThe delivered proposal.", "num_turns": 6,
+                   "total_cost_usd": 5.9},
+                  {"type": "result", "result": "Nothing left to do.", "num_turns": 2, "total_cost_usd": 6.0}]
+        with tempfile.TemporaryDirectory() as directory:
+            stream = Path(directory) / "run.jsonl"
+            stream.write_text("\n".join(json.dumps(e) for e in events))
+            final, _, _, info = run.parse_stream(stream)
+        self.assertIn("The delivered proposal.", final)
+        self.assertTrue(final.endswith("Nothing left to do."))
+        self.assertEqual(info, {"num_turns": 48, "total_cost_usd": 6.0, "is_error": False})
+
+    def test_a_hook_that_sent_the_agent_back_is_counted(self):
+        block = {"type": "system", "subtype": "hook_response", "hook_event": "Stop",
+                 "stdout": json.dumps({"decision": "block", "reason": "Page check failed"})}
+        passed = {"type": "system", "subtype": "hook_response", "hook_event": "Stop", "stdout": ""}
+        done = {"type": "result", "result": "Done.", "num_turns": 3, "total_cost_usd": 1.0}
+        with tempfile.TemporaryDirectory() as directory:
+            stream = Path(directory) / "run.jsonl"
+            stream.write_text("\n".join(json.dumps(e) for e in (block, passed, done)))
+            self.assertEqual(run.parse_stream(stream)[3]["hook_blocks"], 1)
+
+    def test_a_run_stopped_by_a_usage_limit_is_an_error_not_a_failure(self):
+        # Seen when a usage limit hit mid-batch: every blocked run and blocked judge call read as F.
+        case = run.load_case(ROOT / "evals/route-fix-bug")
+        limit = {"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "total_cost_usd": 0,
+                 "terminal_reason": "api_error", "api_error": "usage_limit_reached",
+                 "result": "You've hit your 5-hour limit"}
+
+        def fake_claude(command, cwd, stdout, **kwargs):
+            stdout.write(json.dumps(limit) + "\n")
+        real, run.subprocess.run = run.subprocess.run, fake_claude
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                args = type("Args", (), {"out": directory, "plugin_dir": ROOT, "model": "m", "judge_model": "j",
+                                         "hooks": False, "effort": None})()
+                result = run.run_one({**case, "scaffold": None}, 0, args)
+        finally:
+            run.subprocess.run = real
+        self.assertEqual(result["api_error"], "usage_limit_reached")
+        self.assertEqual(result["graders"]["invoked"]["error"], True)
+        lines = run.summary([case], [result])
+        self.assertIn("  invoked                      E", lines)
+        self.assertTrue(lines[-1].startswith("1 E: no grade"))
+        # --regrade leaves it alone: only a new run can grade it.
+        self.assertIs(run.regrade_saved([result], [case], "j", 1)[0], result)
+
+    def test_a_judge_reply_without_a_verdict_is_an_error(self):
+        real, run.judge = run.judge, lambda rubric, final, model: (None, "You've hit your 5-hour limit")
+        try:
+            graded = run.grade([("g", {"type": "llm"}, "PASS if x.")], "final", "", [], [], "j")
+        finally:
+            run.judge = real
+        self.assertEqual(graded["g"], {"passed": False, "error": True, "why": "no verdict: You've hit your 5-hour limit"})
+
+    def test_hooks_and_effort_options_reach_the_agent_command(self):
+        case = run.load_case(ROOT / "evals/route-fix-bug")
+        base = {"plugin_dir": "/p", "model": "m"}
+        plain = run.agent_command(case, type("Args", (), {**base, "hooks": False, "effort": None})())
+        self.assertIn('{"disableAllHooks":true}', plain)
+        self.assertNotIn("--effort", plain)
+        self.assertEqual(plain[plain.index("--setting-sources") + 1], "")
+        hooked = run.agent_command(case, type("Args", (), {**base, "hooks": True, "effort": "high"})())
+        self.assertNotIn('{"disableAllHooks":true}', hooked)
+        self.assertEqual(hooked[hooked.index("--effort") + 1], "high")
+        self.assertEqual(hooked[hooked.index("--setting-sources") + 1], "")
 
     def test_regrading_one_case_keeps_the_other_cases_results(self):
         place = run.load_case(ROOT / "evals/fit-change-place")

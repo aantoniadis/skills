@@ -10,7 +10,7 @@
 - [Page](#page)
 - [Final structural check](#final-structural-check)
 
-Read when writing or updating `report.md` or the chat reply. The page renders these shapes as components; other Markdown readers see plain headings, lists, and fences. `render_page.py --check --review` checks the current report structure, table statuses, required links, and evidence origins as well as the shared page checks. It checks recorded structure, not whether an investigation happened or a conclusion is correct; the second reader checks meaning.
+Read when writing or updating `report.md` or the chat reply. The page renders these shapes as components; other Markdown readers see plain headings, lists, and fences. `render_page.py --check --review` checks the current report structure, table statuses, required links, and evidence origins as well as the shared page checks. It checks recorded structure, not whether an investigation happened or a conclusion is correct; the author's comparison with the evidence, or a second reader, checks meaning.
 
 For a new report, fill [report-template.md](report-template.md). Replace every prompt, repeat attention items and parts as needed, and remove optional sections under the conditions below. This format remains authoritative; update an existing report in place.
 

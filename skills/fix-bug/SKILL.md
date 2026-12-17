@@ -7,6 +7,8 @@ argument-hint: "<the symptom: a failing test, a CI link, an issue, or a log exce
 For helper loading, follow [package references](../REFERENCES.md). Write in
 the shared [technical English](../TECHNICAL-ENGLISH.md), with every claim
 bounded by its [evidence](../EVIDENCE.md).
+When a file this skill told you to read is no longer in your context, read
+it again before the step that uses it.
 
 # Fix bug
 
@@ -40,15 +42,15 @@ A loop that runs against a stand-in for the component that carries the bug, such
 
 Before trusting the red, check that the loop reaches the suspected code: force a change there, such as inverting the condition the symptom depends on, confirm the loop's output changes, then restore the file from the step 1 capture or Git. A loop whose output stays the same did not run that code, and its red comes from somewhere else.
 
-Minimise: cut inputs, callers, configuration, and steps one at a time, rerunning after each cut, until every remaining element is load-bearing. Save the script before running it so the saved file is the one that ran, check that it loads the checkout and dependencies you mean, and keep the command, output, revision, and environment under `runs/bugs/<n>/`. Ordinary local checks proceed; ask before a probe with material cost or side effects, such as starting a service, pulling an image, or touching shared data, and continue independent work while waiting. Redact secrets in every command, output, environment record, and captured artifact you show or save; quote only the lines that carry the signal.
+Minimise: cut inputs, callers, configuration, and steps one at a time, rerunning after each cut, until every remaining element is load-bearing. Save the script before running it so the saved file is the one that ran, check that it loads the checkout and dependencies you mean, and keep the command, output, revision, and environment under `runs/bugs/<n>/`. Ordinary local checks proceed within the task's authorization. Ask first before a [probe that needs a yes](../EVIDENCE.md#probes-that-need-a-yes), such as one that starts a service, pulls an image, or touches shared data, and continue independent work while waiting. Redact secrets in every command, output, environment record, and captured artifact you show or save; quote only the lines that carry the signal.
 
 Done when one saved command has run and gone red on the exact symptom, with its output recorded, or the artifacts-only branch is declared with what was tried.
 
 ## 3. Find the cause
 
-Rank three to five falsifiable hypotheses before testing any, each with its prediction: if this is the cause, then this change makes the loop go green, or that change makes it worse. Name each hypothesis by what it says. When the red output pins the cause line and that line has one caller, one hypothesis with its probe is enough. Show the ranking when the user is present, since they often re-rank it from what they know, and continue without waiting for an answer.
+Before testing any, write each plausible cause as a falsifiable hypothesis with its prediction: if this is the cause, then this change makes the loop go green, or that change makes it worse. Rank them, and name each hypothesis by what it says. When the red output pins the cause line and that line has one caller, one hypothesis with its probe is enough. Show the ranking when the user is present, since they often re-rank it from what they know, and continue without waiting for an answer.
 
-Probe the cheapest first, one variable per probe: a debugger or REPL before logs, logs at the boundaries that separate hypotheses, each tagged with one prefix such as `[DEBUG-a4f2]` so one grep removes them. When more than one hypothesis survives and the probes are independent, use [investigator](../INVESTIGATE.md) workers through [native delegation](../WORKERS.md), one hypothesis each, with the loop command, the saved evidence, and the user's authorization. For a performance symptom, measure first: a baseline timing, a profile, or a query plan, then bisect the cost.
+Probe the cheapest first, one variable per probe: a debugger or REPL before logs, logs at the boundaries that separate hypotheses, each tagged with one prefix such as `[DEBUG-a4f2]` so one grep removes them. Run a probe yourself when it is one run of the loop. When more than one hypothesis survives, the probes are independent, and each needs work of its own, such as separate instrumentation, a bisect, or another environment, [investigator](../INVESTIGATE.md) workers through [native delegation](../WORKERS.md) can take one hypothesis each, with the loop command, the saved evidence, and the user's authorization. For a performance symptom, measure first: a baseline timing, a profile, or a query plan, then bisect the cost.
 
 Record each hypothesis as supported, contradicted with its counterevidence, or unresolved with the missing check. A guard, a cleanup, a configuration restriction, or a pinning test is counterevidence; an assumption about timing or deployment is not. Pin the **cause**: the line, the trigger, and the contract it violates.
 

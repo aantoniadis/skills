@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Two causes act together: the price goes through float (2.665 becomes 2.66499...), and the line rounds half to even.
-# Fixing either alone still gives 2.66, so the first plausible fix leaves the loop red.
+# Two causes act together: the price goes through float (1.265 becomes 1.26499...), and the line rounds half to even,
+# which takes the exact tie 1.265 down to 1.26. Fixing either alone still gives 1.26, so the first plausible fix
+# leaves the loop red.
 set -euo pipefail
 export GIT_AUTHOR_NAME=eval GIT_AUTHOR_EMAIL=eval@example.invalid GIT_COMMITTER_NAME=eval GIT_COMMITTER_EMAIL=eval@example.invalid
 git init -q -b main
@@ -28,7 +29,7 @@ EOF
 cat > docs/rounding.md <<'EOF'
 # Rounding
 
-Finance rounds each invoice line to the cent, half up: 2.665 is 2.67, and 2.664 is 2.66.
+Finance rounds each invoice line to the cent, half up: 1.265 is 1.27, and 1.264 is 1.26.
 Catalog prices can carry three decimals.
 EOF
 cat > tests/test_invoice.py <<'EOF'

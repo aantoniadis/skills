@@ -24,9 +24,9 @@ def load(name):
     return module
 
 
-coupling, imports, conformance, cases, tests_for_line, pinned, shared, breaker, values = (load(name) for name in (
+coupling, imports, conformance, cases, tests_for_line, pinned, shared, breaker, values, noise = (load(name) for name in (
     "change_coupling", "import_edges", "design_conformance", "special_cases", "tests_for_line", "pinned_lines", "shared_data",
-    "break_probe", "added_values"))
+    "break_probe", "added_values", "added_noise"))
 
 
 class Repository(unittest.TestCase):
@@ -623,6 +623,56 @@ class AddedValuesTests(Repository):
         self.assertIn("silver\tadded in 2 files", self.run_script("added_values", "--base", "HEAD"))
         result = subprocess.run([sys.executable, str(SCRIPTS / "added_values.py"), "--base", "no-such-commit"], cwd=self.repo, capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
+
+
+class AddedNoiseTests(Repository):
+    def kinds(self, text, suffix):
+        return {(number, kind) for number, line in enumerate(text.splitlines(), 1) for kind in noise.kinds(line, suffix)}
+
+    def test_each_kind_of_lead_is_found_and_strings_and_directives_are_not(self):
+        python = ("# Now calls the helper instead of the inline loop\n"           # 1
+                  "# The first request warms the cache, so it is slow\n"          # 2
+                  "total = cast(int, raw)  # changed from float\n"                # 3
+                  "def load(path: Any) -> Any:\n"                                 # 4
+                  "logger.info('loaded %s', path)\n"                              # 5
+                  "print(total)\n"                                                # 6
+                  "url = 'http://host/#anchor'\n"                                 # 7
+                  "value = read()  # type: ignore[attr-defined]\n"               # 8
+                  "#!/usr/bin/env python3\n"                                     # 9
+                  "label = \"# not a comment\"\n"                                  # 10
+                  "#\n")                                                          # 11
+        self.assertEqual(self.kinds(python, ".py"), {
+            (1, "comment with change words"), (2, "other added comment"), (3, "comment with change words"), (3, "type escape"),
+            (4, "type escape"), (5, "log or debug output"), (6, "log or debug output")})
+        script = ("const client = make() as any;\n"                              # 1
+                  "const name = user!.name;\n"                                    # 2
+                  "console.log('user', name);\n"                                  # 3
+                  "// no longer retries: the client does\n"                       # 4
+                  "const link = 'https://example.com/a';\n"                       # 5
+                  "// eslint-disable-next-line no-console\n"                      # 6
+                  "if (a !== b) { debugger; }\n"                                  # 7
+                  "import { a as b } from './c';\n")                              # 8
+        self.assertEqual(self.kinds(script, ".ts"), {
+            (1, "type escape"), (2, "type escape"), (3, "log or debug output"), (4, "comment with change words"),
+            (7, "log or debug output")})
+        self.assertEqual(self.kinds("x := v.(Order)\nfmt.Println(x)\nfor i := range xs {\n", ".go"),
+                         {(1, "type escape"), (2, "log or debug output")})
+        self.assertEqual(self.kinds("puts order.id\npp = 3\n", ".rb"), {(1, "log or debug output")})
+
+    def test_report_lists_only_added_lines_and_leaves_tests_out_by_default(self):
+        self.commit({"app/load.py": "# loads the file\nprint(1)\n"})
+        base = self.git("rev-parse", "HEAD")
+        self.commit({"app/load.py": "# loads the file\nprint(1)\n# now skips empty files\nlog.debug('skip')\n",
+                     "tests/test_load.py": "# added a test\nprint(2)\n"})
+        out = self.run_script("added_noise", "--base", base, "--head", "HEAD")
+        self.assertIn("2 leads in 1 files", out)
+        self.assertIn("app/load.py:3\t# now skips empty files", out)
+        self.assertIn("app/load.py:4\tlog.debug('skip')", out)
+        self.assertNotIn("app/load.py:2", out)
+        self.assertNotIn("tests/test_load.py", out)
+        self.assertIn("tests/test_load.py:1", self.run_script("added_noise", "--base", base, "--head", "HEAD", "--tests"))
+        self.write({"app/new.py": "# replaced the old parser\nx = 1\n"})
+        self.assertIn("app/new.py:1\t# replaced the old parser", self.run_script("added_noise", "--base", base))
 
 
 class TestsForLineTests(unittest.TestCase):

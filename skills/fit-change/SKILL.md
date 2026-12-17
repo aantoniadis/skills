@@ -72,7 +72,7 @@ Done when every rule the change touches has its decision sites listed with pinne
 Before step 1, read [check steps](references/check.md), which hold each step's work and what the card holds; read it again whenever its steps are no longer in your context. The steps:
 
 1. **Pin the change and open its record:** the head and its base, as [find-bugs](../find-bugs/SKILL.md) records them, the card at the investigation location, the kickoff round, and the tests run once at the head.
-2. **Take the leads on the added lines** with `special_cases.py`, `added_units.py`, `added_values.py`, `import_edges.py`, and `untested_added_lines.py`, and read the diff of every changed file; a diff too large for one session goes to [investigators](../INVESTIGATE.md) through [native delegation](../WORKERS.md).
+2. **Take the leads on the added lines** with `special_cases.py`, `added_units.py`, `added_values.py`, `added_noise.py`, `import_edges.py`, and `untested_added_lines.py`, and read the diff of every changed file; a diff too large for one session goes to [investigators](../INVESTIGATE.md) through [native delegation](../WORKERS.md).
 3. **Count decision sites, base against head.**
 4. **Account for every special case the change adds,** as [special cases](../untangle/references/special-cases.md) says.
 5. **Look at the data and state the change touches,** with `shared_data.py`.
@@ -92,7 +92,7 @@ Deliver the findings in the change card, as [check steps](references/check.md) s
 
 When the same kind of finding appears in a second change to the project, counted as a finding of this check plus a pinned earlier commit or an earlier card that shows the same kind, propose the matching line for the project's instructions, or a check the project runs. Read [house rules](references/house-rules.md) before you word it, and write the proposal under `### House rule` in *The plan*: the line, where it applies, why, and the two occurrences. Write it into the project only within authorization, as [asking](../ASKING.md) says.
 
-Done when every rule the change touches has its sites counted at base and head, every added special case has a producer or is a finding, every added dependency with a note has its reason or is a finding, every added unit has the decision it makes or is a finding, every changed file is read or listed as not inspected, the tests' result at the head is recorded, and the delivery says what was checked and what was not.
+Done when every rule the change touches has its sites counted at base and head, every added special case has a producer or is a finding, every added dependency with a note has its reason or is a finding, every added unit has the decision it makes or is a finding, every comment, type escape, and log line `added_noise.py` listed has its reason or is a finding, every changed file is read or listed as not inspected, the tests' result at the head is recorded, and the delivery says what was checked and what was not.
 
 ## Re-check
 

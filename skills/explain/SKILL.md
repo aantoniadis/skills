@@ -12,24 +12,22 @@ it again before the step that uses it.
 
 # Explain
 
-Build a mental model grounded in inspected code: the reader can follow a concrete flow, predict a relevant alternative, and find the code supporting that prediction. A possible future change focuses the investigation; planning starts when the user requests it. Follow the workflow below.
+Build a mental model grounded in inspected code: the reader can follow a concrete flow, predict a relevant alternative, and find the code supporting that prediction. A possible future change focuses the investigation; planning starts when the user requests it.
 
 ## Orient before tracing
 
-Establish the learning questions, scope, reader's familiarity, and one concrete scenario from context. For registration before considering 2FA, useful questions include when an account exists, when a session authenticates it, and what each state permits. Find code facts yourself.
+Establish the learning questions, scope, reader's familiarity, and one concrete scenario from context. For registration before considering 2FA, useful questions include when an account exists, when a session authenticates it, and what each state permits.
 
 Hold the kickoff round from [asking](../ASKING.md) first, with the questions
 the request leaves open: the reader's familiarity; the deliverable, a chat
 answer (recommend it for a narrow question), a note, or a note with HTML
 (recommend HTML for broad onboarding or relationships that benefit from
 visual layout); and the scope
-boundary, with a proposed starting point. Apply a choice the request states
-without asking. A helper run, where another workflow owns the report, holds
+boundary, with a proposed starting point. A helper run, where another workflow owns the report, holds
 no round and reuses the caller's choices.
 
 Start with the central answer and decisive source references. Include a
-small mapped diagram when it helps and the inspected lines support it. Surface
-tool limitations when they affect the answer. The first delivery states the
+small mapped diagram when it helps and the inspected lines support it. The first delivery states the
 applied choices in its `Kickoff:` line.
 
 Resolve the repository root and revision from the source directory being inspected, which may differ from the workspace. Reuse existing notes and conversation findings, checking their revision, relevant local changes, configuration, and dependency assumptions against that source. Reopen affected claims while retaining supported findings; a new revision alone does not invalidate the whole note. Reused experiments keep their original run revision and conditions.
@@ -42,10 +40,10 @@ Start tracing once the learning questions and starting scenario are concrete eno
 
 Repeat this loop as the explanation develops. Share supported partial answers during the investigation.
 
-Trace the main flow and cite the lines you read. Use an [investigator](../INVESTIGATE.md) when a separate trace or probe would help answer a learning question. Follow [native delegation](../WORKERS.md), supplying the source conditions, settled scope, and question. Integrate findings into one walkthrough: show where one question's outcome decides another's. Keep conflicting evidence and unresolved gaps visible.
+Trace the main flow. Use an [investigator](../INVESTIGATE.md) when a separate trace or probe would help answer a learning question. Follow [native delegation](../WORKERS.md), supplying the source conditions, settled scope, and question. Integrate findings into one walkthrough: show where one question's outcome decides another's. Keep conflicting evidence and unresolved gaps visible.
 
 1. **Trace a concrete flow.** Follow an actor, request, or record through its producers and consumers, starting at the entry point that begins it (a request, a command, an event). Keep the frames a reader needs for orientation. Connect domain concepts to symbols, state transitions, ownership, lifetime, and observable effects. Separate phases hidden behind one feature name. Follow relevant asynchronous boundaries and alternate entry points far enough to explain who relies on the state and what they do next; causal relevance sets the boundary.
-2. **Explain the connection.** Answer a learning question, then justify it with the walkthrough. Where a branch or transformation decides the outcome, show a short actual source excerpt with its input, resulting state, and consequence for the next consumer, as a fence whose info string carries the pinned link; the [page workflow](../HTML-PAGES.md) renders such a fence as a code card. Use a diagram when it makes the relationships easier to follow: a sequence for interactions, a flowchart for branching, a state diagram for lifecycle transitions, or a schema for stored data. A short call tree, pseudocode, or prose may suffice. A component tree or a file tree is a plain text block whose nodes map to sources as [evidence](../EVIDENCE.md) says. For a visual recap of the finished explanation, hand off to `humanlayer:show-me` as [package references](../REFERENCES.md) say; the explanation and its page stay with this skill. Map every diagram's nodes and edges to sources as [evidence](../EVIDENCE.md) says. Explain unfamiliar terms where they matter; label pseudocode and omissions. A list of symbols alone does not explain the behavior.
+2. **Explain the connection.** Answer a learning question, then justify it with the walkthrough. Where a branch or transformation decides the outcome, show a short actual source excerpt with its input, resulting state, and consequence for the next consumer, as a fence whose info string carries the pinned link; the [page workflow](../HTML-PAGES.md) renders such a fence as a code card. Use a diagram when it makes the relationships easier to follow: a sequence for interactions, a flowchart for branching, a state diagram for lifecycle transitions, or a schema for stored data. A short call tree, pseudocode, or prose may suffice. A component tree or a file tree is a plain text block whose nodes map to sources as [evidence](../EVIDENCE.md) says. For a visual recap of the finished explanation, hand off to `humanlayer:show-me` as [package references](../REFERENCES.md) say; the explanation and its page stay with this skill. Map every diagram's nodes and edges to sources as [evidence](../EVIDENCE.md) says. Explain unfamiliar terms where they matter; label pseudocode and omissions.
 3. **Challenge a consequential assumption.** When a contrast could change the answer, vary one condition: repetition, interruption, or another supported path. State the prediction and why, then inspect the decisive code. Explain what supports or corrects the model. If uncertainty remains, run the smallest useful existing test, isolated reproduction, or throwaway model within existing authorization. Ask at a checkpoint before a [probe that needs a yes](../EVIDENCE.md#probes-that-need-a-yes) that existing authorization does not cover. State the question and predicted observable result first, and stop when it is answered. Tests are optional; model results do not establish integration behavior.
 4. **Choose the next branch.** Ask about depth or a relevant alternative when the answer would change the investigation. Ask a focused follow-up only when it would reveal a learning gap or select useful depth. Connect it to what was just explained and reuse settled context. If the reader is confused, change the example, representation, or depth. Continue directly when the next step is evident.
 

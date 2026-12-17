@@ -114,13 +114,12 @@ Update Markdown first. The HTML can reorganize content and repeat labels in a
 diagram. Retain all material findings, conditions, source excerpts, references,
 and uncertainties. Add a diagram's text explanation and evidence label to Markdown.
 Keep proposed behavior, agreement, source inference, and runtime evidence distinct.
-Preserve useful anchors as the report develops.
 
 Deliver one portable HTML file with styles, diagrams, and required scripts inline.
 The page embeds every file it cites whole, for its code previews, not only the
 cited lines. Before the page leaves the machine, as a published or shared page,
 tell the user so and name the embedded files.
-The renderer embeds the bundled Manrope font and its license. The shared
+The shared
 [diagram theme](diagram-theme.json) supplies Mermaid colors and typography.
 Shared assets are authoring inputs; the delivered page must work without those
 files, a build step, or a network connection. Source and Markdown links remain

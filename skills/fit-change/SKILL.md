@@ -15,12 +15,12 @@ Keep one change from eroding the design. Before the change, **place** it: say wh
 Seven rules hold for the whole task:
 
 - **One change to a rule touches one decision site.** When it would touch two, the structure is what needs changing, and that is the user's decision to make before the code is written.
-- **Restructuring the placement names is in scope. Everything else stays as it is.** This is what lets a change include the refactoring it needs without growing into a rewrite.
+- **Restructuring the placement names is in scope. Everything else stays as it is.**
 - **A check needs a producer; a fallback needs a decision.** A guard is added only with the caller, input, or stored value that produces the state it handles. A fallback or a caught error is added only where the request or the user says what the consumer should see on that failure; otherwise the error propagates. An error the change raises names what failed with the values that identify it, and keeps its cause.
 - **Data is built once, and state has one writer.** New code passes data between modules as a value with declared fields and returns a result; it does not add keys to a hash another module built, change an argument it was given, or write state another module owns.
 - **New code meets [clean structure](../CLEAN-STRUCTURE.md).** Each unit the change adds or reshapes has one responsibility and a name that says what it is for; it adds no abstraction without a second user today, and no state another module writes.
 - **A corner case that bends the design is the developer's call.** Handling a rare input or state with a flag through layers, a branch in the general path, new state, or a new abstraction waits for their choice on a corner-case card, as [corner cases](../CORNER-CASES.md) says.
-- **Facts come from the code and from runs; intent comes from the user.** Find where a rule is decided yourself. Ask which structure they want and what a consumer should see.
+- **Facts come from the code and from runs; intent comes from the user.** Ask which structure they want and what a consumer should see.
 
 When [plan-change](../plan-change/SKILL.md) or [fix-bug](../fix-bug/SKILL.md) calls the place step as a helper, hold no round of your own: return the placement for the caller's slice or fix, and pass any reshape-or-patch choice and every corner-case card back to the caller, which puts them to the user. A request, ticket, or plan with no code yet takes **Place**. A diff, a branch, a PR, or a changed working tree takes **Check**; when a placement exists for it, check against it. A change already checked at an earlier head takes **Re-check**. A change that touches one site of one rule in familiar code needs three lines of placement and no round.
 
@@ -28,7 +28,7 @@ When [plan-change](../plan-change/SKILL.md) or [fix-bug](../fix-bug/SKILL.md) ca
 
 1. **Name what the change decides.** List the rules the change adds or alters, in the project's domain words, the state it writes, the failures it can meet, the corner cases it meets, and the units it adds, each with the decision only it makes. A unit that would make none stays out of the placement: values that differ only by a constant go in one list or table, and a call goes straight to the code a wrapper would hide.
 
-2. **Find each rule's decision sites today.** Search the code for the rule's discriminators (enum values, type fields, status strings, flags, configuration keys), follow the references from each hit, and read the history of the lines that hold the rule: `git log -S'<discriminator>' --oneline`. Record every site with its pinned line. Where two sites decide the same rule, run one input through both and record whether they agree. The census reference of [untangle](../untangle/references/census.md) says how each kind of evidence is taken and what it misses. In the same search, look for existing code the change can call before proposing new code.
+2. **Find each rule's decision sites today.** Search the code for the rule's discriminators (enum values, type fields, status strings, flags, configuration keys), follow the references from each hit, and read the history of the lines that hold the rule: `git log -S'<discriminator>' --oneline`. Record every site with its pinned line. Where two sites decide the same rule, run one input through both and record whether they agree. The census reference of [untangle](../untangle/references/census.md) says how each kind of evidence is taken and what it misses.
 
 3. **Test the fit.** The change **fits** when each rule changes at one decision site, in the module that owns it. It does not fit when any of these holds:
    - the same condition, constant, or list has to change in a second file or layer;
@@ -84,7 +84,7 @@ Keep the brief this narrow. A reviewer asked to find problems always finds some,
 
 Findings that one change would remove are one finding. Name the cause, list the others as its evidence, and rank it by everything it explains: five guards on one missing value are one producer, and three lists of kinds are one type for each value.
 
-When applying fixes, a fix deletes, moves, reuses, or returns a value in place of changing one. It adds no abstraction, no check, and no test for a state nothing produces. Rerun the tests after each fix, and leave anything that changes behavior or reaches outside the change as a finding.
+When applying fixes, a fix deletes, moves, reuses, or returns a value in place of changing one. Rerun the tests after each fix, and leave anything that changes behavior or reaches outside the change as a finding.
 
 Hold every proposed fix and every option of the card to the same test as the change: run the fit test of Place step 3 on it before delivery. An option that adds a site for a rule another problem of the card gathers says so, and names that problem's owner as the place for it.
 

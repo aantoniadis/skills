@@ -85,6 +85,12 @@ Reply in this shape, with the real paths and URLs from the scan:
 **Also possible:** <one alternative row, and when it is the better one>
 ```
 
+When **Session** says new, follow the answer with a fenced `text` block the
+user pastes as the new session's first message: the command, the goal in one
+line, each decision already settled with where it is recorded, and the
+**Carry** paths and URLs to read first. A fresh session sees only this block
+and the files it names.
+
 Write the command as the host registers it: `/aantoniadis-skills:<name>` in
 Claude Code, `$aantoniadis-skills:<name>` in Codex, `/<name>` or
 `opencode run --command <name>` in OpenCode; an original as the tool record

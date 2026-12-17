@@ -66,6 +66,7 @@ Include what the reader needs to reuse the explanation:
 - Learning questions, explored boundary, and any future change mentioned as context.
 - Answers and a concrete walkthrough linking concepts, state, ownership, dependencies, and effects to decisive source references.
 - Relevant alternatives, their predictions, and supporting or correcting evidence.
+- For onboarding to an area, what never happens: a dependency or path a newcomer would expect that does not exist, such as "nothing in the model imports the views", each with the search that shows it and the boundary that search covers, as the rule for negative claims says.
 - Inspected revision, local modifications, configuration/dependency assumptions, and experiment provenance, rerun commands, results, and limits.
 - Unknowns and intent/behavior discrepancies, tool limitations, and worthwhile setup recommendations. Keep possible changes as questions or hypotheses separate from today's behavior.
 

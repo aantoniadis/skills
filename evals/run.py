@@ -20,8 +20,11 @@ and tool inputs), never tool results, so text it only read cannot match. A regex
 `file: <glob>` reads the files the run created that match the glob, in place of the final message;
 none matching is a failure.
 
-A grid shows P, F, or E. E is no grade: the agent run stopped on an API error, such as a usage
-limit, or the judge gave no verdict. Run those cases again, or --regrade for a judge's E.
+A grid shows P, F, S, or E. S is a grader that had not passed when the run stopped at its turn cap or
+at the time limit: the cut, not the skill, may be the cause, and a P of that run holds only up to the
+stop. E is no grade: the agent run stopped on an API error, such as a usage limit, or the judge gave no
+verdict. Run those cases again, or --regrade for a judge's E. A line under a case names a run that a
+model other than the requested one answered, in part or in whole, such as after a safeguard.
 
 Runs load no user or project settings, so none of their hooks run. The plugin's own hooks stay off
 too, so the cases measure the skills' prose, which every host gets; --hooks turns the plugin's hooks
@@ -35,9 +38,11 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 EVALS = Path(__file__).resolve().parent
+RUN_SECONDS, JUDGE_SECONDS = 3600, 300
 
 
 def front(path):
@@ -78,6 +83,7 @@ def parse_stream(path):
     """A background agent can wake the session after it delivered, so a run can end more than one turn:
     the final message is every turn's closing message, in order, as the user saw them."""
     finals, written, tool_calls, info, blocks = [], [], [], {}, 0
+    requested, answered = None, set()
     for line in path.read_text(errors="replace").splitlines():
         try:
             event = json.loads(line)
@@ -85,7 +91,11 @@ def parse_stream(path):
             continue
         if event.get("subtype") == "hook_response" and re.search(r'"decision":\s*"block"', event.get("stdout") or ""):
             blocks += 1
+        if event.get("subtype") == "init":
+            requested = requested or event.get("model")
         if event.get("type") == "assistant":
+            if not event.get("parent_tool_use_id"):  # a subagent may run on another model by choice
+                answered.add(event["message"].get("model"))
             for item in event["message"]["content"]:
                 if item.get("type") == "text":
                     written.append(item["text"])
@@ -94,7 +104,7 @@ def parse_stream(path):
                     written.append(json.dumps(item["input"]))
         elif event.get("type") == "result":
             finals.append(event.get("result") or "")
-            stopped = info.get("api_error")
+            stopped, cut = info.get("api_error"), info.get("stopped")
             if event.get("terminal_reason") == "api_error":
                 stopped = event.get("api_error") or event.get("api_error_type") or "api_error"
             info = {"num_turns": (info.get("num_turns") or 0) + (event.get("num_turns") or 0),
@@ -102,8 +112,15 @@ def parse_stream(path):
                     "is_error": bool(info.get("is_error") or event.get("is_error"))}
             if stopped:
                 info["api_error"] = stopped
+            if cut or event.get("terminal_reason") == "max_turns":
+                info["stopped"] = cut or "turn cap"
     if blocks:
         info["hook_blocks"] = blocks  # with --hooks: how often a hook sent the agent back
+    if requested:
+        info["model"] = requested
+        others = sorted(answered - {requested, None, "<synthetic>"})
+        if others:
+            info["other_models"] = others
     return "\n\n".join(f for f in finals if f), "\n".join(written), tool_calls, info
 
 
@@ -114,9 +131,12 @@ def judge(rubric, final, model):
               "of reason, then end with a last line that is exactly VERDICT: PASS or VERDICT: FAIL."
               "\n\n## Rubric\n\n" + rubric
               + "\n\n## Final message\n\n" + final)
-    out = subprocess.run(["claude", "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
-                          "--max-turns", "1", "--settings", '{"disableAllHooks":true}'],
-                         input=prompt, capture_output=True, text=True, timeout=300).stdout.strip()
+    try:
+        out = subprocess.run(["claude", "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
+                              "--max-turns", "1", "--settings", '{"disableAllHooks":true}'],
+                             input=prompt, capture_output=True, text=True, timeout=JUDGE_SECONDS).stdout.strip()
+    except subprocess.TimeoutExpired:
+        return None, f"the judge took over {JUDGE_SECONDS} s"
     verdicts = re.findall(r"VERDICT:\s*(PASS|FAIL)", out)
     return (verdicts[-1] == "PASS" if verdicts else None), out[:300] or "the judge returned nothing"
 
@@ -208,10 +228,18 @@ def run_one(case, run, args):
         subprocess.run(["bash", str(case["scaffold"])], cwd=work, check=True, capture_output=True)
     before = digests(work)
     stream = work.parent / f"{work.name}.jsonl"
+    start, timed_out = time.monotonic(), False
     with open(stream, "w") as out:
-        subprocess.run(agent_command(case, args), cwd=work, stdin=subprocess.DEVNULL, stdout=out,
-                       stderr=subprocess.DEVNULL, timeout=3600)
+        try:
+            subprocess.run(agent_command(case, args), cwd=work, stdin=subprocess.DEVNULL, stdout=out,
+                           stderr=subprocess.DEVNULL, timeout=RUN_SECONDS)
+        except subprocess.TimeoutExpired:
+            timed_out = True  # grade what the run left, so one slow run never loses the others' results
+    seconds = round(time.monotonic() - start)
     final, trace, tool_calls, info = parse_stream(stream)
+    info["seconds"] = seconds
+    if timed_out:
+        info["stopped"] = "time limit"
     after = digests(work)
     created = sorted(set(after) - set(before))
     changed = sorted(path for path, digest in before.items() if after.get(path) != digest)
@@ -232,11 +260,11 @@ def main():
                         help="re-judge the llm graders of an existing --out with the current rubrics; no agent runs")
     parser.add_argument("--case", default="*", help="a glob over case names, or several separated by commas")
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--model", default="claude-opus-5-5")
+    parser.add_argument("--model", default="claude-opus-5-6")
     parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
                         help="the agent's effort; the model's default when omitted")
     parser.add_argument("--hooks", action="store_true", help="run the plugin's hooks, as Claude Code does")
-    parser.add_argument("--judge-model", default="claude-sonnet-5-5")
+    parser.add_argument("--judge-model", default="claude-sonnet-5-6")
     parser.add_argument("-j", "--jobs", type=int, default=4)
     args = parser.parse_args()
     cases = [load_case(d) for d in sorted(EVALS.iterdir())
@@ -259,18 +287,29 @@ def main():
 
 
 def summary(cases, results):
-    """Each case's cost and a P, F, or E grid per grader, then a line for any E."""
+    """Each case's cost and mean time, a P, F, S, or E grid per grader, a line for each run that stopped
+    early or changed model, then a line for any E."""
     lines, errors = [], 0
+
+    def letter(r, name):
+        grade = r["graders"][name]
+        return "E" if grade.get("error") else "P" if grade["passed"] else "S" if r.get("stopped") else "F"
     for case in cases:
         runs = [r for r in results if r["case"] == case["name"]]
         if not runs:
             continue  # --regrade without --case: cases the saved results never ran
-        lines.append(f"{case['name']}  ${sum(r.get('total_cost_usd') or 0 for r in runs):.2f}")
+        timed = [r["seconds"] for r in runs if r.get("seconds") is not None]
+        lines.append(f"{case['name']}  ${sum(r.get('total_cost_usd') or 0 for r in runs):.2f}"
+                     + (f"  mean {sum(timed) / len(timed):.0f} s" if timed else ""))
         for name, *_ in case["graders"]:
-            grid = "".join("E" if r["graders"][name].get("error") else "P" if r["graders"][name]["passed"] else "F"
-                           for r in runs)
+            grid = "".join(letter(r, name) for r in runs)
             errors += grid.count("E")
             lines.append(f"  {name:28} {grid}")
+        for r in runs:
+            if r.get("stopped"):
+                lines.append(f"  run {r['run']} stopped at its {r['stopped']}")
+            if r.get("other_models"):
+                lines.append(f"  run {r['run']} was answered by {', '.join(r['other_models'])}, not only {r['model']}")
     if errors:
         lines.append(f"{errors} E: no grade, because an agent run stopped on an API error or the judge gave no "
                      "verdict. Run those cases again, or --regrade for a judge's E.")

@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -139,6 +140,60 @@ class EvalRunnerTests(unittest.TestCase):
         self.assertTrue(lines[-1].startswith("1 E: no grade"))
         # --regrade leaves it alone: only a new run can grade it.
         self.assertIs(run.regrade_saved([result], [case], "j", 1)[0], result)
+
+    def run_with(self, fake_claude):
+        """run_one on a route case with `claude` replaced, and the case."""
+        case = {**run.load_case(ROOT / "evals/route-fix-bug"), "scaffold": None}
+        real, run.subprocess.run = run.subprocess.run, fake_claude
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                args = type("Args", (), {"out": directory, "plugin_dir": ROOT, "model": "m", "judge_model": "j",
+                                         "hooks": False, "effort": None})()
+                return case, run.run_one(case, 0, args)
+        finally:
+            run.subprocess.run = real
+
+    def test_a_run_over_the_time_limit_is_graded_on_what_it_left(self):
+        # One TimeoutExpired once ended the whole eval before results.json was written.
+        def slow(command, cwd, stdout, timeout, **kwargs):
+            raise subprocess.TimeoutExpired(command, timeout)
+        case, result = self.run_with(slow)
+        self.assertEqual(result["stopped"], "time limit")
+        lines = run.summary([case], [result])
+        self.assertIn("  invoked                      S", lines)
+        self.assertIn("  run 0 stopped at its time limit", lines)
+
+    def test_a_turn_cap_shows_as_stopped_and_keeps_what_passed(self):
+        skill = {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Skill", "input": {"skill": "aantoniadis-skills:fix-bug"}}]}}
+        cap = {"type": "result", "subtype": "error_max_turns", "is_error": True, "terminal_reason": "max_turns",
+               "num_turns": 4, "total_cost_usd": 0.1}
+        for events, grade in (([cap], "S"), ([skill, cap], "P")):
+            case, result = self.run_with(
+                lambda command, cwd, stdout, **kwargs: stdout.write("\n".join(json.dumps(e) for e in events)))
+            self.assertEqual(result["stopped"], "turn cap")
+            self.assertIn(f"  invoked                      {grade}", run.summary([case], [result]))
+
+    def test_a_run_another_model_answered_is_named(self):
+        def event(model, parent=None):
+            return {"type": "assistant", "parent_tool_use_id": parent, "message": {"model": model, "content": []}}
+        init = {"type": "system", "subtype": "init", "model": "asked"}
+        for events, others in (([init, event("asked"), event("helper", "toolu_1"), event("<synthetic>")], None),
+                               ([init, event("asked"), event("fallback")], ["fallback"])):
+            case, result = self.run_with(
+                lambda command, cwd, stdout, **kwargs: stdout.write("\n".join(json.dumps(e) for e in events)))
+            self.assertEqual(result.get("other_models"), others)
+            named = "  run 0 was answered by fallback, not only asked" in run.summary([case], [result])
+            self.assertEqual(named, bool(others))
+
+    def test_a_judge_over_its_time_limit_gives_no_verdict(self):
+        def slow(command, timeout, **kwargs):
+            raise subprocess.TimeoutExpired(command, timeout)
+        real, run.subprocess.run = run.subprocess.run, slow
+        try:
+            self.assertIsNone(run.judge("PASS if x.", "final", "j")[0])
+        finally:
+            run.subprocess.run = real
 
     def test_a_judge_reply_without_a_verdict_is_an_error(self):
         real, run.judge = run.judge, lambda rubric, final, model: (None, "You've hit your 5-hour limit")

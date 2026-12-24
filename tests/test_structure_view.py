@@ -58,6 +58,18 @@ class StructureViewTests(unittest.TestCase):
                     inside_y = box["y"] + 2 < max(y1, y2) and min(y1, y2) < box["y"] + box["h"] - 2
                     self.assertFalse(inside_x and inside_y, (dependency["from"], dependency["to"], file_id))
 
+    def test_every_run_stays_inside_the_drawing(self):
+        lane = [{"id": n, "path": f"{n}.py", "part": "outside"} for n in "abcdef"]
+        one_lane = {"parts": [], "files": lane, "rules": [],
+                    "dependencies": [{"from": a["id"], "to": b["id"]} for a, b in zip(lane, lane[1:])]}
+        for name, data in (("fixture", fixture_data()), ("runs under the last lane", one_lane)):
+            plan = view.layout(data)
+            for index, path in enumerate(plan["edges"].values()):
+                for x, y in re.findall(r"[MLQ]\s*(-?[\d.]+)\s+(-?[\d.]+)", path):
+                    self.assertTrue(0 < float(x) < plan["width"] and 0 < float(y) < plan["height"], (name, index, x, y))
+        lowest = max(box["y"] + box["h"] for box in plan["boxes"].values())
+        self.assertLess(plan["height"], lowest + view.CHANNEL + 20, "no blank space under the last run")
+
     def test_proposed_sites_move_to_the_owner_except_those_that_wait(self):
         data = fixture_data()
         homes = {(r, s): home for r, s, home in view.site_homes(data, "proposed")}

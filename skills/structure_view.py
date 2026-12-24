@@ -180,6 +180,8 @@ def layout(data):
         total_h = max(total_h, oy + 16)
     width = 16 + lane_w + (SIDE_GAP + SIDE_W if outside else 0) + 16
     edges = route(data, boxes, lanes, side)
+    # A run between two files of the last lane turns below it.
+    total_h = max([total_h] + [float(y) + 12 for path in edges.values() for _, y in re.findall(r"(-?[\d.]+) (-?[\d.]+)", path)])
     return {"boxes": boxes, "lanes": lanes, "side": side, "edges": edges, "width": width, "height": total_h,
             "dots": {view: dot_positions(data, boxes, view) for view in ("today", "proposed")}}
 

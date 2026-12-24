@@ -124,7 +124,7 @@ Before delivering, check also that:
 - Every lock test is listed in the map with the behavior it locks, the break it failed under, and the suite run that passed; and no application code changed.
 - The second reader of step 6 has read the proposal, or the map says why none did, and each of its findings is fixed or answered in the map.
 
-Deliver in chat what *In short* says, then the lock tests written and the link to the map. Then hand over the next command. For the rework: `/aantoniadis-skills:plan-change Plan the rework of <component>. Reuse the rework map at <path>; the chosen target is <name>.` (`$` instead of `/` in Codex). The step details say what else to offer.
+Deliver in chat what *In short* says, then the lock tests written, with whether each failed under its break and whether the whole suite passes on the unchanged code, and the link to the map. Then hand over the next command. For the rework: `/aantoniadis-skills:plan-change Plan the rework of <component>. Reuse the rework map at <path>; the chosen target is <name>.` (`$` instead of `/` in Codex). The step details say what else to offer.
 
 Done when the map passes the check, the pins have been read against it, the chat states the applied choices, and the user has the next command or the questions that block it.
 

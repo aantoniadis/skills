@@ -119,6 +119,23 @@ runs that finding came from a general finder, and no focused finder reported
 it. Results are in `results/pipx-*.json`. A first attempt of the `main` arm
 stopped at a usage limit and is not recorded.
 
+## Opus 5.6: one read, high effort, and thorough on pipx
+
+The released skill (version 0.17.0) ran on the same pipx PR with Opus 5.6,
+three runs for each arm. "One read" is the same prompt without the word
+"thorough".
+
+| Arm | Defects found, of 5 | Mean | Cost for each run | Mean time |
+|---|---|---|---|---|
+| one read, default effort | 4, 3, 4 | 3.7 | $1.24 | 158 s |
+| one read, `--effort high` | 4, 3, 3 | 3.3 | $1.81 | 221 s |
+| thorough, default effort | 5, 5, 5 | 5.0 | $6.27 | 628 s |
+
+A thorough search costs 5.0 times one read here; the skills' kickoff option
+says "about five times". Only the thorough search found `f04`, an unusable
+trash folder. High effort reported no defect that the default reads missed.
+This is one small PR, so it does not show that high effort never helps.
+
 ## What each finder contributed in the first focused arm
 
 `judge_finders.py` judges each finder's own report against the case graders,

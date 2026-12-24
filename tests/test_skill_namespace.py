@@ -113,7 +113,7 @@ def check_references():
             continue
         if path.name == "SKILL.md" or re.search(r"\bdiagram", path.read_text(), re.I):
             assert "EVIDENCE.md" in path.read_text(), path
-    assert len(upstream) == 10, sorted(upstream)
+    assert len(upstream) == 9, sorted(upstream)
     print(f"Names, package references, manifests, links, and provenance: {len(skills)} skills / {len(upstream)} original skills passed")
 
 

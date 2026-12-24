@@ -1,14 +1,17 @@
 # Authoring skills
 
-Before creating or editing agent-facing instructions, invoke Matt's original
-`writing-for-agents` through the host, as [package references](skills/REFERENCES.md)
-say, and apply our [technical-English guide](skills/TECHNICAL-ENGLISH.md). Check that edits
+Before creating or editing agent-facing instructions, read Anthropic's current
+guidance: [rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/),
+[unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/), and any newer post on
+[claude.dev](https://claude.dev/blog/) about skills, prompts, or the current model. Where
+an older source disagrees, the newer one holds. Apply our
+[technical-English guide](skills/TECHNICAL-ENGLISH.md). Check that edits
 preserve conditions, permissions, obligations, and evidence limits.
 
 ## Skill authoring checklist
 
-Sourced from Anthropic's skill best practices, the Claude Code skills
-reference, the agentskills.io specification, and Matt's `writing-for-agents`.
+Sourced from Anthropic's [skill best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices),
+the Claude Code skills reference, and the agentskills.io specification.
 Check each before a skill change ships:
 
 - Description: third person; what the skill does and when to use it, in the

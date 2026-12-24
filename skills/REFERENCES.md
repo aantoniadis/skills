@@ -13,7 +13,7 @@ checkout or plugin cache. If missing, report the package dependency problem.
 The [original skills](setup-tools/references/upstream-skills.md) table says
 which of two kinds each is. The author's gate sets the kind on every host.
 
-- **Model-invoked** (`grilling`, `writing-for-agents`): invoke it through the host's skill tool
+- **Model-invoked** (`grilling`): invoke it through the host's skill tool
   under the name the host lists, within the caller's scope and authorization.
   Only on a host with no skill tool, read its `SKILL.md` and companion files
   from the path in the [local tool record](TOOL-SETUP.md).

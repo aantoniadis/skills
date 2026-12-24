@@ -84,7 +84,7 @@ Keep the brief this narrow. A reviewer asked to find problems always finds some,
 
 Findings that one change would remove are one finding. Name the cause, list the others as its evidence, and rank it by everything it explains: five guards on one missing value are one producer, and three lists of kinds are one type for each value.
 
-When applying fixes, a fix deletes, moves, reuses, or returns a value in place of changing one. Rerun the tests after each fix, and leave anything that changes behavior or reaches outside the change as a finding.
+When applying fixes, a fix deletes, moves, reuses, or returns a value in place of changing one. After each fix, run the tests that cover it; after the last fix, run the whole suite once. Leave anything that changes behavior or reaches outside the change as a finding.
 
 Hold every proposed fix and every option of the card to the same test as the change: run the fit test of Place step 3 on it before delivery. An option that adds a site for a rule another problem of the card gathers says so, and names that problem's owner as the place for it.
 

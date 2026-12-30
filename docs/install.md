@@ -1,56 +1,27 @@
-# Install
+# More on installing
+
+The [README](../README.md#install) has the install commands for each agent.
 
 ## Contents
 
-- [Every skill, on any host](#every-skill-on-any-host)
-- [As a plugin](#as-a-plugin)
+- [What differs between agents](#what-differs-between-agents)
 - [Python and Node.js](#python-and-nodejs)
 - [Updates](#updates)
 - [Original skills](#original-skills)
 
-## Every skill, on any host
+## What differs between agents
 
-```bash
-npx skills add aantoniadis/skills --skill '*'
-```
+In Claude Code the plugin also brings a hook. Before Claude stops, it runs the
+page check on each note the session wrote, and sends the problems back once
+for each version of a note, at most three times. Every other
+agent follows the same rule from the skill text, and so does Claude Code when
+you install with `npx skills`.
 
-Install all ten: they share files and call each other, so one skill installed
-alone stops and gives you this command. They register as `/<name>`, without
-the `aantoniadis-skills:` prefix. This route has no Stop hook.
-
-## As a plugin
-
-```bash
-# Claude Code
-claude plugin marketplace add aantoniadis/skills
-claude plugin install aantoniadis-skills@aantoniadis
-
-# Codex
-codex plugin marketplace add aantoniadis/skills
-codex plugin add aantoniadis-skills@aantoniadis
-```
-
-Invoke a skill as `/aantoniadis-skills:<name>` in Claude Code,
-`$aantoniadis-skills:<name>` in Codex, and through the `/skills` menu or
-`opencode run --command <name>` in OpenCode. Hosts also pick the skills up
-through their normal model-driven selection.
-
-OpenCode loads the plugin from `opencode.json`, from Git or from a checkout:
-
-```json
-{ "plugin": ["@aantoniadis/skills@git+https://github.com/aantoniadis/skills.git"] }
-```
+OpenCode can also load the plugin from a checkout:
 
 ```json
 { "plugin": ["/path/to/skills/opencode/skills.js"] }
 ```
-
-Start a new session after an install or update.
-
-In Claude Code the plugin also brings a hook. Before Claude stops, it runs the
-page check on each note the session wrote, and sends the problems back once
-for each version of a note, at most three times. Codex and OpenCode follow
-the same rule from the skill text.
 
 ## Python and Node.js
 
@@ -77,7 +48,8 @@ claude plugin marketplace update aantoniadis && claude plugin update aantoniadis
 
 OpenCode caches a Git-installed plugin; delete
 `~/.cache/opencode/packages/@aantoniadis` to fetch the current version. A
-checkout updates with `git pull`. For development, `claude --plugin-dir <checkout>`
+checkout updates with `git pull`, and an `npx skills` install with
+`npx skills update`. For development, `claude --plugin-dir <checkout>`
 runs the checkout directly.
 
 ## Original skills

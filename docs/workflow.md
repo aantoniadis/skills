@@ -52,7 +52,7 @@ not both. A contained change in familiar code takes neither.
 
 ## How to invoke them
 
-After [installation](install.md), our ten skills are registered as
+After [installation](../README.md#install), our ten skills are registered as
 `aantoniadis-skills:<name>`. The examples below use Claude Code's `/` prefix;
 use `$` instead in Codex. In OpenCode, run a skill with
 `opencode run --command <name>` or the `/skills` menu. Hosts can also select

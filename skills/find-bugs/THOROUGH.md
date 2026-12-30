@@ -18,7 +18,7 @@ First run `python3 <package>/skills/find-bugs/scripts/failure_points.py --base <
 It lists the added lines that open, read, write, close, rename, delete, lock,
 spawn, or connect.
 
-Then, through [native delegation](../WORKERS.md), start the finders in one
+Then, through [native delegation](../setup-tools/shared/WORKERS.md), start the finders in one
 message: a general finder, a consumers finder, an inputs finder, a state
 finder, and, when the list has five or more lines, a fault finder. With fewer lines, skip the fault
 finder: make each listed line fail once yourself in step 3, and record that.

@@ -1,6 +1,6 @@
 # Reading pages for code understanding
 
-Read this when creating or updating an HTML companion. Use the [shared page workflow](../../HTML-PAGES.md) to fill the Markdown and render it through the shared HTML template. Choose the sections that answer the learning questions; custom interactions follow that workflow's exception. Preserve useful anchors as the explanation grows.
+Read this when creating or updating an HTML companion. Use the [shared page workflow](../../setup-tools/shared/HTML-PAGES.md) to fill the Markdown and render it through the shared HTML template. Choose the sections that answer the learning questions; custom interactions follow that workflow's exception. Preserve useful anchors as the explanation grows.
 
 ## Reading order
 
@@ -41,7 +41,7 @@ Reuse shared typography, spacing, and useful components. Choose their arrangemen
 
 For each diagram:
 
-- Its content follows [EVIDENCE.md](../../EVIDENCE.md). Give it a descriptive title, a short takeaway, and a visible evidence label (observed, source, or proposed).
+- Its content follows [EVIDENCE.md](../../setup-tools/shared/EVIDENCE.md). Give it a descriptive title, a short takeaway, and a visible evidence label (observed, source, or proposed).
 - Keep a compact legend visible when readers need it. Place the source map, further reading instructions, and source links in a labeled disclosure, grouping those jobs separately.
 - Label important branches, state changes, and arrow meanings. Explain combined participants and whether spacing conveys order or measured time.
 - Use text and symbols alongside color. Supply an accessible text description and a narrow layout with readable labels; use a dedicated arrangement when shrinking the desktop diagram loses meaning.
@@ -52,4 +52,4 @@ Show a short actual source excerpt when its condition or transformation explains
 
 An interaction identifies what it does: display recorded evidence, illustrate a model, or run an actual experiment. A scenario selector displaying recorded outcomes must not imply that it executes the repository's code. Preserve a useful static default and a textual account of the material alternatives.
 
-Follow the [shared page workflow](../../HTML-PAGES.md) for mechanical checks and the meaning review: read the affected overview, diagrams, code, and expanded sources in the page source, including the no-JavaScript path, and fix issues that obscure the explanation. If a selected tool cannot run, follow [CODE-TOOLS.md](../../CODE-TOOLS.md) before choosing a fallback.
+Follow the [shared page workflow](../../setup-tools/shared/HTML-PAGES.md) for mechanical checks and the meaning review: read the affected overview, diagrams, code, and expanded sources in the page source, including the no-JavaScript path, and fix issues that obscure the explanation. If a selected tool cannot run, follow [CODE-TOOLS.md](../../setup-tools/shared/CODE-TOOLS.md) before choosing a fallback.

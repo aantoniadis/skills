@@ -1,4 +1,4 @@
 /.scratch/
 __pycache__/
-/skills/diagram-renderer/node_modules/
+/skills/setup-tools/shared/diagram-renderer/node_modules/
 /evals/results/

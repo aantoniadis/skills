@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/pin_review.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/setup-tools/shared/pin_review.py"
 
 
 class PinReviewTests(unittest.TestCase):

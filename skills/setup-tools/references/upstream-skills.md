@@ -57,7 +57,7 @@ The kind is the author's choice, set in the skill's frontmatter
 (`disable-model-invocation: true`), its `agents/openai.yaml`
 (`allow_implicit_invocation: false`), or a description that reserves it for
 the user. This table records it, so take the kind from here; a user-invoked
-skill's files stay unread. [Package references](../../REFERENCES.md) say what
+skill's files stay unread. [Package references](../shared/REFERENCES.md) say what
 each kind means for our skills.
 
 Any other skill the install brings is usable directly through the host.

@@ -1,10 +1,10 @@
 # Tools for a code question
 
 Choose tools for the uncertainty the task needs to resolve. Print the
-local tool record with `python3 <package>/skills/tool_setup_path.py --show <project>`,
+local tool record with `python3 <package>/skills/setup-tools/shared/tool_setup_path.py --show <project>`,
 then use the host's
 current capabilities and the project's scripts and configuration. A missing
-record does not prevent investigation. Use [setup-tools](setup-tools/SKILL.md)
+record does not prevent investigation. Use [setup-tools](../SKILL.md)
 when reusable preparation or repair would materially help.
 
 | Need | Useful options |
@@ -18,7 +18,7 @@ when reusable preparation or repair would materially help.
 | Find untested changed behavior | Existing test and coverage commands; per-test contexts when supported and useful. |
 | Check compatibility with a declared dependency range | An isolated environment at the relevant versions and a focused operation through the changed path. |
 | Check or render a report | The shared renderer and its dependencies; a diagram backend only for a selected diagram. See [HTML-PAGES.md](HTML-PAGES.md). |
-| Use an original Matt Pocock or HumanLayer skill | The host's skill tool for a model-invoked original, a handoff command for a user-invoked one, as [package references](REFERENCES.md) say; setup-tools records whether each is installed, see [original skills](setup-tools/references/upstream-skills.md). |
+| Use an original Matt Pocock or HumanLayer skill | The host's skill tool for a model-invoked original, a handoff command for a user-invoked one, as [package references](REFERENCES.md) say; setup-tools records whether each is installed, see [original skills](../references/upstream-skills.md). |
 
 ## Use a prepared operation
 
@@ -63,7 +63,7 @@ conditions, and limitations under the shared [evidence rules](EVIDENCE.md).
 
 Identify the failure with a focused check. Reuse authorization for a routine
 repair, such as activating the correct environment. Follow
-[setup-tools](setup-tools/SKILL.md) when preparation or installation is
+[setup-tools](../SKILL.md) when preparation or installation is
 needed. Ask only for missing choices or permissions; continue independent
 work and use an adequate fallback with its evidence limits stated.
 

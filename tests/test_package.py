@@ -30,17 +30,17 @@ class PackageTests(unittest.TestCase):
                 return {f["path"] for f in json.loads(result.stdout)[0]["files"]}
 
             clean = payload()
-            for name in ("skills/diagram-renderer/node_modules/fixture/package.json",
-                         "skills/diagram-renderer/node_modules/fixture/local.js",
+            for name in ("skills/setup-tools/shared/diagram-renderer/node_modules/fixture/package.json",
+                         "skills/setup-tools/shared/diagram-renderer/node_modules/fixture/local.js",
                          "skills/__pycache__/render_page.cpython-314.pyc",
                          "skills/find-bugs/scripts/__pycache__/untested_added_lines.cpython-314.pyc"):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text("{}\n")
             self.assertEqual(clean, payload(), "local installations and caches must not enter the release")
-            self.assertTrue({"skills/render_page.py", "skills/page-template.html", "skills/peek.js",
-                             "skills/assets/manrope-latin.woff2", "skills/diagram-renderer/package-lock.json",
-                             "skills/diagram-renderer/render.mjs"} <= clean)
+            self.assertTrue({"skills/setup-tools/shared/render_page.py", "skills/setup-tools/shared/page-template.html", "skills/setup-tools/shared/peek.js",
+                             "skills/setup-tools/shared/assets/manrope-latin.woff2", "skills/setup-tools/shared/diagram-renderer/package-lock.json",
+                             "skills/setup-tools/shared/diagram-renderer/render.mjs"} <= clean)
             for name in clean:
                 if not name.endswith(".md") or not name.startswith("skills/"):
                     continue

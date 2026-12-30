@@ -18,13 +18,13 @@ For a new note, start from the calling skill's Markdown template:
 
 | Content | Starting point | Rules |
 | --- | --- | --- |
-| Code explanation | [understanding-template.md](explain/references/understanding-template.md) | [Reading-page guidance](explain/references/reading-page.md) and the calling skill |
-| Behavior plan | [plan-template.md](plan-change/references/plan-template.md) | [Planning-page guidance](plan-change/references/planning-page.md) and the calling skill |
-| PR review | [report-template.md](pr-review-guide/references/report-template.md) | [Report format](pr-review-guide/references/report-format.md) |
-| Acceptance report | [report-template.md](check-acceptance/references/report-template.md) | [Report format](check-acceptance/references/report-format.md) |
-| Bug diagnosis | [diagnosis-template.md](fix-bug/references/diagnosis-template.md) | [Diagnosis-page guidance](fix-bug/references/diagnosis-page.md) and the calling skill |
-| Rework map | [map-template.md](untangle/references/map-template.md) | [Map format](untangle/references/map-format.md) and the calling skill |
-| Change card | [card-template.md](fit-change/references/card-template.md) | The calling skill; the structure view and the design principles as the [map format](untangle/references/map-format.md#pictures) says |
+| Code explanation | [understanding-template.md](../../explain/references/understanding-template.md) | [Reading-page guidance](../../explain/references/reading-page.md) and the calling skill |
+| Behavior plan | [plan-template.md](../../plan-change/references/plan-template.md) | [Planning-page guidance](../../plan-change/references/planning-page.md) and the calling skill |
+| PR review | [report-template.md](../../pr-review-guide/references/report-template.md) | [Report format](../../pr-review-guide/references/report-format.md) |
+| Acceptance report | [report-template.md](../../check-acceptance/references/report-template.md) | [Report format](../../check-acceptance/references/report-format.md) |
+| Bug diagnosis | [diagnosis-template.md](../../fix-bug/references/diagnosis-template.md) | [Diagnosis-page guidance](../../fix-bug/references/diagnosis-page.md) and the calling skill |
+| Rework map | [map-template.md](../../untangle/references/map-template.md) | [Map format](../../untangle/references/map-format.md) and the calling skill |
+| Change card | [card-template.md](../../fit-change/references/card-template.md) | The calling skill; the structure view and the design principles as the [map format](../../untangle/references/map-format.md#pictures) says |
 
 Replace every `{{...}}` prompt with supported content. Keep the front matter's
 `kind` line: whats-next classifies the note by it, and `--check` rejects any
@@ -35,7 +35,7 @@ the document; it neither proves completeness nor requires empty sections.
 Update an existing note in place instead of replacing it with the template.
 
 For HTML delivery, generate the companion from the authoritative Markdown with
-`python3 <package>/skills/render_page.py <note.md> --sync-labels [--repo <checkout>]`, with `--review` for a PR review or `--acceptance` for an acceptance report. The renderer fills
+`python3 <package>/skills/setup-tools/shared/render_page.py <note.md> --sync-labels [--repo <checkout>]`, with `--review` for a PR review or `--acceptance` for an acceptance report. The renderer fills
 [page-template.html](page-template.html); it owns typography, spacing, colors,
 navigation, tables, code cards, and disclosures. Choose the reading order and
 leading visual in Markdown, then regenerate HTML after content changes.
@@ -129,11 +129,11 @@ a model. Keep material alternatives available without JavaScript.
 
 ## Check mechanics and meaning separately
 
-`python3 <package>/skills/render_page.py <note.md> --check --sync-labels [--repo <checkout>]` checks the note and an existing
+`python3 <package>/skills/setup-tools/shared/render_page.py <note.md> --check --sync-labels [--repo <checkout>]` checks the note and an existing
 companion; it leaves the HTML unchanged and refreshes only the Markdown key, as above. The checker does not invoke the renderer or
 require the template's markup. It requires Python 3.10+, `markdown-it-py`, and
 `beautifulsoup4`; when `python3` lacks them, it uses the package environment
-that [setup-tools](setup-tools/SKILL.md) prepares. For a page
+that [setup-tools](../SKILL.md) prepares. For a page
 with pinned GitHub links, rendering and `--check` also run `git`. If the
 renderer, checker, or a dependency cannot run, recover as
 [CODE-TOOLS.md](CODE-TOOLS.md) says. When the checker still cannot run,
@@ -142,7 +142,7 @@ deliver the note labeled structurally unchecked, with the blocker named.
 The checker names each failure; fix what the message names and rerun. It
 enforces the evidence floor of [EVIDENCE.md](EVIDENCE.md), a pinned line,
 observation, quote, or label in every claim block and a source map under every
-Mermaid fence, and the result and origin rules of [report parts](REPORT-PARTS.md#requirements-and-verification-tables) for shared verification tables; the same command checks a note that has no page. A PR review adds `--review`, as its [final structural check](pr-review-guide/references/report-format.md#final-structural-check) says; an acceptance report adds `--acceptance` instead. Code and links can move or repeat. Keep code in
+Mermaid fence, and the result and origin rules of [report parts](REPORT-PARTS.md#requirements-and-verification-tables) for shared verification tables; the same command checks a note that has no page. A PR review adds `--review`, as its [final structural check](../../pr-review-guide/references/report-format.md#final-structural-check) says; an acceptance report adds `--acceptance` instead. Code and links can move or repeat. Keep code in
 `<code>` elements and all report content in one `<main>` region. Fenced excerpts
 retain exact whitespace. The renderer strips raw HTML, so an anchor is a
 heading slug, not an `<a id>`; link to sections by their heading text.
@@ -156,7 +156,7 @@ side (base left, head right) with the unified fence kept beneath it; the ordered
 renders as **ranked items with labeled Look at and Settle rows**, the leading
 `*what to do*` and `*how we know*` phrases of report-format.md as chips; `###` subsections appear nested under
 their section in the navigation. Fence attributes and chips are invisible to
-other Markdown readers, which show plain fences and lists. Status words remain ordinary text in Markdown; color is supplementary. The review page's components are listed in [report-format.md](pr-review-guide/references/report-format.md#page).
+other Markdown readers, which show plain fences and lists. Status words remain ordinary text in Markdown; color is supplementary. The review page's components are listed in [report-format.md](../../pr-review-guide/references/report-format.md#page).
 
 A ```mermaid fence in the Markdown becomes an inline SVG figure on the page,
 with the fence kept beneath it as the diagram's source, when a diagram backend

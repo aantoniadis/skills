@@ -10,7 +10,7 @@ checkout or plugin cache. If missing, report the package dependency problem.
 
 `mattpocock:<name>` and `humanlayer:<name>` identify the original skill
 `<name>` by Matt Pocock or HumanLayer, installed separately and unchanged.
-The [original skills](setup-tools/references/upstream-skills.md) table says
+The [original skills](../references/upstream-skills.md) table says
 which of two kinds each is. The author's gate sets the kind on every host.
 
 - **Model-invoked** (`grilling`): invoke it through the host's skill tool

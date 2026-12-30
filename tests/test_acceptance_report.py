@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/acceptance"
-spec = importlib.util.spec_from_file_location("acceptance_page", ROOT / "skills/render_page.py")
+spec = importlib.util.spec_from_file_location("acceptance_page", ROOT / "skills/setup-tools/shared/render_page.py")
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 
@@ -131,7 +131,7 @@ class AcceptanceReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             copy = Path(directory) / "acceptance"
             shutil.copytree(FIXTURES, copy)
-            command = [sys.executable, str(ROOT / "skills/render_page.py"), str(copy / "report.md"), "--check", "--acceptance"]
+            command = [sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(copy / "report.md"), "--check", "--acceptance"]
             checked = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(checked.returncode, 0, checked.stderr)
             self.assertIn("Markdown checks passed", checked.stdout)

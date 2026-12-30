@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-MODULE = Path(__file__).resolve().parents[1] / "skills/tool_setup_path.py"
+MODULE = Path(__file__).resolve().parents[1] / "skills/setup-tools/shared/tool_setup_path.py"
 spec = importlib.util.spec_from_file_location("tool_setup_path", MODULE)
 setup_path = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(setup_path)

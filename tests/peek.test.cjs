@@ -3,9 +3,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const peek = require("../skills/peek.js");
+const peek = require("../skills/setup-tools/shared/peek.js");
 
-const assets = path.join(__dirname, "../skills/assets/highlight");
+const assets = path.join(__dirname, "../skills/setup-tools/shared/assets/highlight");
 const body = (file, pattern) => fs.readFileSync(path.join(assets, file), "utf8").replace(pattern, "return $1;");
 const hljs = peek.loadHighlighter(body("core.min.js", /export\s*\{\s*(\w+)\s+as\s+default\s*\}\s*;?\s*$/), {
   python: body("languages/python.min.js", /export\s+default\s+(\w+)\s*;?\s*$/),

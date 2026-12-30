@@ -21,7 +21,7 @@ are sufficient; use this skill when reusable preparation or repair would help.
    setup commands. Perform authorized preparation, then check the affected
    operation. Reuse unchanged successful checks. Optional tools remain optional.
 4. **Save locally.** Keep useful commands, environment details, and traps in
-   the [local tool record](../skills/TOOL-SETUP.md). Later skills locate it
+   the [local tool record](../skills/setup-tools/shared/TOOL-SETUP.md). Later skills locate it
    themselves and select the operations relevant to their question.
 
 Prompt shape:
@@ -34,7 +34,7 @@ Prompt shape:
 
 The record lives under
 `$XDG_STATE_HOME/aantoniadis-skills/projects/<project-key>/tools.md`, defaulting
-to `~/.local/state`; [TOOL-SETUP.md](../skills/TOOL-SETUP.md) has the lookup
+to `~/.local/state`; [TOOL-SETUP.md](../skills/setup-tools/shared/TOOL-SETUP.md) has the lookup
 command and the project-file rules. Setup leaves `CLAUDE.md`, `AGENTS.md`, and
 other tracked files unchanged; if a tool needs tracked configuration, setup
 reports that and uses an alternative. The record belongs to this user and

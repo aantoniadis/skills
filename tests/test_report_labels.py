@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('page', ROOT / 'skills/render_page.py')
+spec = importlib.util.spec_from_file_location('page', ROOT / 'skills/setup-tools/shared/render_page.py')
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 
@@ -71,7 +71,7 @@ class ReportLabelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             note = Path(directory) / 'report.md'
             note.write_text(SOURCE)
-            command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(note), '--check']
+            command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note), '--check']
             missing = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(missing.returncode, 0)
             self.assertIn('--sync-labels', missing.stderr)

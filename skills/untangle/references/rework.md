@@ -74,7 +74,7 @@ For the recommended target, state:
 - **Measure.** Decision sites per rule before and after, and the stated
   dependencies and rules that become true.
 - **Design principles.** One item per principle of
-  [clean structure](../../CLEAN-STRUCTURE.md): its check run on the code
+  [clean structure](../../setup-tools/shared/CLEAN-STRUCTURE.md): its check run on the code
   today and on the target as written, each result with its evidence. A
   principle the target leaves broken is named in its cost. A target that
   adds an interface, a registry, or a setting names its second user today,

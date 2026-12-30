@@ -10,7 +10,7 @@ import unittest
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "skills/render_page.py"
+SCRIPT = ROOT / "skills/setup-tools/shared/render_page.py"
 
 
 def render(fixture, name):

@@ -1,9 +1,9 @@
 # Diagnosis pages
 
 Read this when filling or rendering a diagnosis note. Use the [shared page
-workflow](../../HTML-PAGES.md) to fill [diagnosis-template.md](diagnosis-template.md)
+workflow](../../setup-tools/shared/HTML-PAGES.md) to fill [diagnosis-template.md](diagnosis-template.md)
 and render it; this file says what each section is for and which page
-components carry it. Every claim keeps the floor of [EVIDENCE.md](../../EVIDENCE.md):
+components carry it. Every claim keeps the floor of [EVIDENCE.md](../../setup-tools/shared/EVIDENCE.md):
 a pinned line, an observation, a quote with its link, or an explicit label.
 The checker applies that floor per paragraph and per table row, so Where,
 Trigger, and Who / impact stay separate paragraphs, each with its own evidence.
@@ -58,7 +58,7 @@ Trigger, and Who / impact stay separate paragraphs, each with its own evidence.
 
 A diagram is optional: a short flowchart of callers into the cause helps a wide
 reach; the sentence before the fence states its evidence kind and a source map
-follows it, as [EVIDENCE.md](../../EVIDENCE.md) says. Keep hypotheses, probes,
+follows it, as [EVIDENCE.md](../../setup-tools/shared/EVIDENCE.md) says. Keep hypotheses, probes,
 and runs named in plain words; numbered IDs stay in the run record. Secrets are
 redacted in every fence and output line. The note is authoritative; the page
 reorganizes nothing that changes a finding, a condition, or an evidence label.

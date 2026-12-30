@@ -1,6 +1,6 @@
 # Reading pages for behavior plans
 
-Read this when creating or updating an HTML companion to a `plan-change` plan. The page helps a person inspect proposed consequences and agreed intent; the plan or spec remains authoritative. Use the [shared page workflow](../../HTML-PAGES.md) to render the Markdown through the shared template and apply its checks. Custom interactions follow that workflow's exception. Preserve useful anchors.
+Read this when creating or updating an HTML companion to a `plan-change` plan. The page helps a person inspect proposed consequences and agreed intent; the plan or spec remains authoritative. Use the [shared page workflow](../../setup-tools/shared/HTML-PAGES.md) to render the Markdown through the shared template and apply its checks. Custom interactions follow that workflow's exception. Preserve useful anchors.
 
 ## Reading order
 
@@ -36,7 +36,7 @@ comparisons show the consumer consequence and decision status beneath each
 scenario. Planned behavior stays labeled as agreed, proposed, or unresolved;
 it is not evidence of implementation. Delivery slices name their dependencies,
 acceptance checks, and blockers. Verification follows the shared result and origin
-rules ([page workflow](../../HTML-PAGES.md)).
+rules ([page workflow](../../setup-tools/shared/HTML-PAGES.md)).
 Do not lead decisions, behavior comparisons, or readiness sections with a
 blockquote that would collapse their contents. Supporting history and provenance
 can live in Evidence and record; consequential limits stay beside the decision.
@@ -47,10 +47,10 @@ Identify the plan revision or milestone represented by the page and link its dec
 
 Reuse shared typography, spacing, and useful components. Choose their arrangement from the decisions under review. Separate the main reading path from supporting evidence. Use real source links supported by the viewing environment.
 
-Draw and check diagrams as [EVIDENCE.md](../../EVIDENCE.md) says; the evidence label distinguishes today's observed or source flow from a proposed flow or a demonstrated candidate. Map existing behavior to source lines and label each unimplemented element's map item `proposed:` with its decision, requirement, or proposal link. Give each a short takeaway, labeled arrows and branches, and a text explanation. Preserve those distinctions when switching scenarios. Use text or symbols alongside color, and keep diagrams readable at narrow widths.
+Draw and check diagrams as [EVIDENCE.md](../../setup-tools/shared/EVIDENCE.md) says; the evidence label distinguishes today's observed or source flow from a proposed flow or a demonstrated candidate. Map existing behavior to source lines and label each unimplemented element's map item `proposed:` with its decision, requirement, or proposal link. Give each a short takeaway, labeled arrows and branches, and a text explanation. Preserve those distinctions when switching scenarios. Use text or symbols alongside color, and keep diagrams readable at narrow widths.
 
 Add controls only when they help inspect a scenario or consequence. A selector may display recorded evidence or illustrate a model; label which it does. Browser selections are exploration state, not user agreement, and must not silently change decision status. Agreement remains in the conversation and authoritative record.
 
 ## Delivery
 
-Use the [shared page workflow](../../HTML-PAGES.md) for composition and validation. Each page needs mechanical checks and a meaning review. Compare decision statuses, blockers, and evidence claims against the authoritative plan. Keep the no-JavaScript reading path usable. If a selected tool cannot run, follow [CODE-TOOLS.md](../../CODE-TOOLS.md) before choosing a fallback. Record component reuse separately from the checks actually run on the page.
+Use the [shared page workflow](../../setup-tools/shared/HTML-PAGES.md) for composition and validation. Each page needs mechanical checks and a meaning review. Compare decision statuses, blockers, and evidence claims against the authoritative plan. Keep the no-JavaScript reading path usable. If a selected tool cannot run, follow [CODE-TOOLS.md](../../setup-tools/shared/CODE-TOOLS.md) before choosing a fallback. Record component reuse separately from the checks actually run on the page.

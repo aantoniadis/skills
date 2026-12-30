@@ -24,7 +24,7 @@ For a requested custom composition, reconcile its content with the Markdown
 first. Then obtain the fingerprint with the shared helper:
 
 ```sh
-python3 -c 'import runpy, sys; from pathlib import Path; page = runpy.run_path(sys.argv[1]); print(page["source_fingerprint"](Path(sys.argv[2]).read_text()))' <package>/skills/render_page.py <note.md>
+python3 -c 'import runpy, sys; from pathlib import Path; page = runpy.run_path(sys.argv[1]); print(page["source_fingerprint"](Path(sys.argv[2]).read_text()))' <package>/skills/setup-tools/shared/render_page.py <note.md>
 ```
 
 Store the returned value in `<meta name="source-fingerprint" content="…">`
@@ -94,7 +94,7 @@ chosen backend and any change or fallback in that record.
 Beautiful Mermaid remains an optional dependency. When it is needed but missing,
 follow [tool setup and recovery](CODE-TOOLS.md), reusing any
 existing installation authorization. Its pinned install command is
-`npm ci --prefix skills/diagram-renderer`. Resolve this path from the package
+`npm ci --prefix skills/setup-tools/shared/diagram-renderer`. Resolve this path from the package
 location when using installed skills. This backend uses Node.js to produce
 inline SVG; the delivered page needs neither Node nor a network connection.
 When `--diagram-renderer beautiful-mermaid` selects it, a missing package or a

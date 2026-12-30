@@ -2377,7 +2377,7 @@ def main():
     parser.add_argument("--acceptance", action="store_true", help="require the acceptance report structure and evidence table contract")
     parser.add_argument("--sync-labels", action="store_true", help="refresh the shared status definitions in Markdown before rendering or checking")
     parser.add_argument("--diagram-renderer", choices=("auto", "mermaid", "beautiful-mermaid"), default="auto",
-                        help="diagram engine; auto uses Beautiful Mermaid when npm ci in skills/diagram-renderer installed it and it runs, else the Mermaid CLI")
+                        help="diagram engine; auto uses Beautiful Mermaid when npm ci in skills/setup-tools/shared/diagram-renderer installed it and it runs, else the Mermaid CLI")
     parser.add_argument("--repo", type=Path,
                         help="git checkout that holds the cited commits (default: the repository containing the note)")
     args = parser.parse_args()

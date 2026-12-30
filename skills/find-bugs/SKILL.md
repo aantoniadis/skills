@@ -4,9 +4,11 @@ description: Finds the defects in a change (a PR, a branch, or the working tree)
 argument-hint: "<PR URL or number, branch, or 'the working tree'; 'thorough' for several independent reads; anything the finder should know>"
 ---
 
-For helper loading, follow [package references](../REFERENCES.md). Write in
-the shared [technical English](../TECHNICAL-ENGLISH.md), with every claim
-bounded by its [evidence](../EVIDENCE.md).
+For helper loading, follow [package references](../setup-tools/shared/REFERENCES.md).
+If it is missing, the package is incomplete: stop, and give the user
+`npx skills add aantoniadis/skills --skill '*'`.
+Write in the shared [technical English](../setup-tools/shared/TECHNICAL-ENGLISH.md), with every claim
+bounded by its [evidence](../setup-tools/shared/EVIDENCE.md).
 When a file this skill told you to read is no longer in your context, read
 it again before the step that uses it.
 
@@ -18,9 +20,9 @@ One read of a change finds part of what repeated reads find: on the same pins, s
 
 ## 1. Pin the scope
 
-Record the repository root, head SHA and comparison base for a PR, or head and merge-base for a branch. From a checkout that holds both commits, `python3 <package>/skills/pin_review.py --repo <checkout> --head <ref> --base <ref>` prints them with the changed files. State relevant dependency and deployment conditions. Reuse the caller's pins and agreed requirements. A caller can supply a **feature scope** in place of a diff: a head plus a commit set or traced files and symbols, with an optional base; read that scope as the changed source. Without a base, probes observe the head only, and every finding's origin is **no base pinned**. Ask only when missing scope or intent changes the result.
+Record the repository root, head SHA and comparison base for a PR, or head and merge-base for a branch. From a checkout that holds both commits, `python3 <package>/skills/setup-tools/shared/pin_review.py --repo <checkout> --head <ref> --base <ref>` prints them with the changed files. State relevant dependency and deployment conditions. Reuse the caller's pins and agreed requirements. A caller can supply a **feature scope** in place of a diff: a head plus a commit set or traced files and symbols, with an optional base; read that scope as the changed source. Without a base, probes observe the head only, and every finding's origin is **no base pinned**. Ask only when missing scope or intent changes the result.
 
-For a working-tree review, state whether the comparison includes staged, unstaged, and untracked files, and leave the investigation location out of it. Retain the selected diff and [capture the inspected files](../EVIDENCE.md#capture-a-local-snapshot); a commit link does not support dirty bytes. Recheck affected findings if the source changes during investigation; report the snapshot actually reviewed.
+For a working-tree review, state whether the comparison includes staged, unstaged, and untracked files, and leave the investigation location out of it. Retain the selected diff and [capture the inspected files](../setup-tools/shared/EVIDENCE.md#capture-a-local-snapshot); a commit link does not support dirty bytes. Recheck affected findings if the source changes during investigation; report the snapshot actually reviewed.
 
 Read changed source within the selected scope and trace consequential callers and consumers. Record generated, binary, unavailable, or excluded material and how it limits the review. Follow concurrency and lifecycle boundaries when the change involves shared state, cancellation, streaming, cleanup, or similar risks.
 
@@ -30,7 +32,7 @@ Done when the compared revisions, the included working-tree state, and excluded 
 
 For a thorough search, follow [THOROUGH.md](THOROUGH.md) now: it starts the finders and decides every candidate they return. For one read, search yourself, as the rest of this step says.
 
-Read every changed line with one question: under what input, version, timing, or caller does it misbehave? Tools add leads; the reading finds the rest. Choose tools using [CODE-TOOLS.md](../CODE-TOOLS.md) and the local tool record that `python3 <package>/skills/tool_setup_path.py --show <project>` prints. Tool results are leads, not defects. Reuse results only when their revisions, inputs, environment, and scope match. Selected tools should answer a useful question; missing optional setup does not stop source investigation.
+Read every changed line with one question: under what input, version, timing, or caller does it misbehave? Tools add leads; the reading finds the rest. Choose tools using [CODE-TOOLS.md](../setup-tools/shared/CODE-TOOLS.md) and the local tool record that `python3 <package>/skills/setup-tools/shared/tool_setup_path.py --show <project>` prints. Tool results are leads, not defects. Reuse results only when their revisions, inputs, environment, and scope match. Selected tools should answer a useful question; missing optional setup does not stop source investigation.
 
 Run the static deltas in every search. The other leads are useful when they answer a question:
 
@@ -45,11 +47,11 @@ Done when the static deltas ran or have a recorded reason; in a thorough search,
 
 ## 3. Probe and retain evidence
 
-In a thorough search, confirm each delivered candidate as [THOROUGH.md](THOROUGH.md) says before you report its result as executed. Use the cheapest adequate check through the relevant public boundary: a focused existing test, small script, or request through the changed path. Ordinary local checks proceed within the task's authorization. Ask first before a [probe that needs a yes](../EVIDENCE.md#probes-that-need-a-yes), such as one that starts a service, pulls an image, or touches shared data, and continue independent investigation while waiting. Application fixes and publication require their own task scope.
+In a thorough search, confirm each delivered candidate as [THOROUGH.md](THOROUGH.md) says before you report its result as executed. Use the cheapest adequate check through the relevant public boundary: a focused existing test, small script, or request through the changed path. Ordinary local checks proceed within the task's authorization. Ask first before a [probe that needs a yes](../setup-tools/shared/EVIDENCE.md#probes-that-need-a-yes), such as one that starts a service, pulls an image, or touches shared data, and continue independent investigation while waiting. Application fixes and publication require their own task scope.
 
 Run a saved probe at both revisions with `python3 <package>/skills/find-bugs/scripts/base_head_probe.py --base <base> --head <head> --repo <checkout> --out <run folder> --file <probe> --reached <marker> -- <command>`, adding `--with-local-changes` for a working-tree review and `--link .venv` or `--link node_modules` for installed dependencies. It runs each side in a disposable worktree, so the reviewed checkout stays byte-for-byte as the user left it, and writes the run record; its `--help` covers the rest. Have the probe print the marker once it reaches its assertion: a side whose output lacks it gives no verdict. Check that the output shows the worktree's code ran, not the checkout's or an installed copy's. Record any input or environment that differs between the sides, and its limit. If the base cannot run, label its result as a prediction. A model or instrumented run establishes only what it exercises. Instrumentation can expose a real defect; determine whether it observes the failure or introduces a condition outside supported use.
 
-For standalone work, keep useful scripts, inputs, commands, output, and environment details at the investigation location: the directory that `python3 <package>/skills/investigation_dir.py <topic> <project>` creates and prints. Work in a new subfolder of it for this search, such as `search-2/`. With a caller's report directory, save probe scripts, fixtures, logs, and environment records under `runs/bugs/`; tool results can go under `runs/tools/`. Redact secrets in every command, output, environment record, and captured artifact you show or save; quote only the lines that carry the signal. Use fresh disposable environments or worktrees when needed, within the caller's tool scope. Preserve the caller's report and leave presentation and publication to it.
+For standalone work, keep useful scripts, inputs, commands, output, and environment details at the investigation location: the directory that `python3 <package>/skills/setup-tools/shared/investigation_dir.py <topic> <project>` creates and prints. Work in a new subfolder of it for this search, such as `search-2/`. With a caller's report directory, save probe scripts, fixtures, logs, and environment records under `runs/bugs/`; tool results can go under `runs/tools/`. Redact secrets in every command, output, environment record, and captured artifact you show or save; quote only the lines that carry the signal. Use fresh disposable environments or worktrees when needed, within the caller's tool scope. Preserve the caller's report and leave presentation and publication to it.
 
 Save each probe script before running it, so the saved file is the one that ran; `--file` fingerprints it in the record. Classify each investigated hypothesis as supported, contradicted with counterevidence, or unresolved with the missing check.
 

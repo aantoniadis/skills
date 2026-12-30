@@ -6,8 +6,8 @@ one note, `rework-map.md`, written for two readers who were not there: a lead
 who decides whether the rework is worth it, and the author who carries it
 out. Its purpose is code that reads and changes easily: it states what the
 component does, shows how the code carries each behavior and where that is
-weak, and proposes the restructuring. Possible bugs are a side result. Follow the [shared page workflow](../../HTML-PAGES.md) for rendering,
-and [evidence](../../EVIDENCE.md) for every claim and diagram.
+weak, and proposes the restructuring. Possible bugs are a side result. Follow the [shared page workflow](../../setup-tools/shared/HTML-PAGES.md) for rendering,
+and [evidence](../../setup-tools/shared/EVIDENCE.md) for every claim and diagram.
 
 ## Contents
 
@@ -159,7 +159,7 @@ the paragraph in bold; the checker reads the first four.
 - **Other options:** a list, each option in bold with what it changes and
   costs. *Leave it* is always one of them, with what the problem keeps
   costing at its present rate. A corner case lists its options cheapest
-  first, as [corner cases](../../CORNER-CASES.md) says.
+  first, as [corner cases](../../setup-tools/shared/CORNER-CASES.md) says.
 - **Decision:** one of *open*, *default applied*, *decided*, or *none
   needed*. After *open* or *default applied*, say when the answer is
   needed: *blocks step 2* when a step of the plan waits for it, or *can
@@ -273,7 +273,7 @@ between them, a lettered dot for each place that decides a rule, and for
 shapeless data the keys and who writes and reads them. The page draws it
 with a switch between today and the proposal. The sentence before the fence
 states the takeaway and the evidence kind, as
-[evidence](../../EVIDENCE.md#diagrams) says for a diagram.
+[evidence](../../setup-tools/shared/EVIDENCE.md#diagrams) says for a diagram.
 
 ```json
 {"parts": [{"id": "api", "label": "API", "said": "only translates requests"},
@@ -382,7 +382,7 @@ problem holds.
   view, as [pictures](#pictures) says.
 - **Design principles** is a list of eleven items, a scorecard of the
   rework, one per principle of
-  [clean structure](../../CLEAN-STRUCTURE.md), in its order. Each starts
+  [clean structure](../../setup-tools/shared/CLEAN-STRUCTURE.md), in its order. Each starts
   with the principle's name in bold, *Single responsibility*,
   *Open–closed*, *Liskov substitution*, *Interface segregation*,
   *Dependency inversion*, *YAGNI*, *Minimal shared state*, *One-way flow*,

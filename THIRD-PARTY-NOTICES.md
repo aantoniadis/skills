@@ -10,7 +10,7 @@ license.
 
 ## Manrope font
 
-The report renderer bundles the Latin variable font from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope). Copyright 2018 The Manrope Project Authors. Licensed under the [SIL Open Font License 1.1](skills/assets/OFL-Manrope.txt). [Source details](skills/assets/FONT-SOURCE.md). Generated HTML includes the font and license for offline use.
+The report renderer bundles the Latin variable font from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope). Copyright 2018 The Manrope Project Authors. Licensed under the [SIL Open Font License 1.1](skills/setup-tools/shared/assets/OFL-Manrope.txt). [Source details](skills/setup-tools/shared/assets/FONT-SOURCE.md). Generated HTML includes the font and license for offline use.
 
 ## Optional diagram renderer
 
@@ -19,11 +19,11 @@ is an optional Node.js authoring dependency, licensed under MIT. Its locked
 transitive dependencies are ELK.js 0.11.1 (EPL-2.0) and entities 7.0.1
 (BSD-2-Clause). Their packages contain the license texts. The HTML report embeds
 the generated SVG, not the renderer libraries. Versions and integrity hashes are
-recorded in [the lockfile](skills/diagram-renderer/package-lock.json).
+recorded in [the lockfile](skills/setup-tools/shared/diagram-renderer/package-lock.json).
 
 ## highlight.js
 
 Source: https://github.com/highlightjs/highlight.js (release 11.11.1, `@highlightjs/cdn-assets`)  
 License: BSD 3-Clause — Copyright (c) 2006, Ivan Sagalaev  
-Bundled: `skills/assets/highlight/` (core, 30 grammars, the `intellij-light` theme, and the license text); reading pages with a code peek inline parts of it.
+Bundled: `skills/setup-tools/shared/assets/highlight/` (core, 30 grammars, the `intellij-light` theme, and the license text); reading pages with a code peek inline parts of it.
 

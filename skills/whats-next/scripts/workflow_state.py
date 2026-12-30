@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "setup-tools/shared"))
 from investigation_dir import RECORD  # noqa: E402
 from tool_setup_path import INSTRUCTIONS, git, git_root, project_root, record_path  # noqa: E402
 

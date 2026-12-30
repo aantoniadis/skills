@@ -10,7 +10,7 @@ import tempfile
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills"))
-spec = importlib.util.spec_from_file_location("reading_page", ROOT / "skills/render_page.py")
+spec = importlib.util.spec_from_file_location("reading_page", ROOT / "skills/setup-tools/shared/render_page.py")
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 
@@ -51,12 +51,12 @@ def front_matter():
                  "unfilled template prompts: base.")
         template = Path(directory) / "template.md"
         template.write_text(unfilled)  # no page beside it: the Markdown-only check path
-        result = subprocess.run([sys.executable, str(ROOT / "skills/render_page.py"), str(template), "--check"],
+        result = subprocess.run([sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(template), "--check"],
                                 capture_output=True, text=True)
         assert result.returncode == 1 and "Front matter contains unfilled template prompts: base." in result.stderr, result
         note = Path(directory) / "report.md"
         note.write_text(source)
-        subprocess.run([sys.executable, str(ROOT / "skills/render_page.py"), str(note), "--sync-labels"], check=True,
+        subprocess.run([sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(note), "--sync-labels"], check=True,
                        capture_output=True)
         assert note.read_text().startswith(source.split("# Widget")[0]), "front matter must survive --sync-labels"
 
@@ -309,7 +309,7 @@ def rendering():
         assert data is not None and data["type"] == "application/octet-stream"
         assert soup.select_one("body > script.peek-script") and soup.select_one("body > style.peek-style")
         assert "[document]" not in html
-        assert soup.select_one("script.peek-script").string == (ROOT / "skills/peek.js").read_text()
+        assert soup.select_one("script.peek-script").string == (ROOT / "skills/setup-tools/shared/peek.js").read_text()
         payload = source_peek.decode(data.string)
         assert {a["href"] for a in soup.main.select("a[data-peek]")} == set(payload["links"])
         assert "No code peek for https://github.com/acme/widgets/blob/" + "f" * 40 + "/a.py: commit not in the local clone" in errors.getvalue()

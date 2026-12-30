@@ -1,102 +1,54 @@
 # skills
 
-Skills for coding agents, shipped as the **`aantoniadis-skills`** plugin for
-Claude Code, Codex, and OpenCode. Ten skills cover the work around a change:
-set a project up for evidence, understand the code, plan the behavior, fix a
-reported bug, find the defects, review the PR, check delivered work
-against its requirements, keep a change from eroding the design, untangle code
-that has degraded, and name the next step. Matt Pocock's and HumanLayer's originals, installed
-separately, carry a plan through spec, tickets, implementation, and the PR.
+Skills that make a coding agent prove what it says about your code. Every
+claim comes with its evidence: a pinned line, a check that ran, or a label
+that says it was not run. For Claude Code, Codex, and OpenCode.
 
 ```bash
 claude plugin marketplace add aantoniadis/skills && claude plugin install aantoniadis-skills@aantoniadis
 ```
 
-Invoke a skill as `/aantoniadis-skills:<name>` in Claude Code,
-`$aantoniadis-skills:<name>` in Codex, and through the `/skills` menu or
-`opencode run --command <name>` in OpenCode. Hosts also pick the skills up
-through their normal model-driven selection.
+Start a new session, then ask for the bugs in a branch or a PR:
 
-## Install
-
-```bash
-# Claude Code
-claude plugin marketplace add aantoniadis/skills
-claude plugin install aantoniadis-skills@aantoniadis
-
-# Codex
-codex plugin marketplace add aantoniadis/skills
-codex plugin add aantoniadis-skills@aantoniadis
+```text
+/aantoniadis-skills:find-bugs <PR URL, branch, or "the working tree">
 ```
 
-The skills run Python 3 scripts. The page checker and renderer need two
-packages; HTML pages with diagrams also use Node.js
-([renderer options](skills/RENDERER.md)). `setup-tools` installs the packages
-into a private environment that the checker finds on its own; to do it
-yourself:
+## What it finds
 
-```bash
-v="${XDG_STATE_HOME:-$HOME/.local/state}/aantoniadis-skills/venv"; python3 -m venv "$v" && "$v/bin/python3" -m pip install -q markdown-it-py beautifulsoup4
-```
+We ran `find-bugs` on [pipx PR #2229](https://github.com/pypa/pipx/pull/2229),
+which was already merged. This is the first defect one run reported, shortened:
 
-OpenCode loads the plugin from `opencode.json`, from Git or from a checkout:
+> **A failed move to the trash deletes the intact environment and crashes**
+>
+> - **Where:** `src/pipx/commands/transaction.py:64-65`. `remove_venv()` records
+>   the backup location before the rename runs. If the rename raises,
+>   `restore()` deletes the venv that never moved, then fails renaming a backup
+>   that doesn't exist.
+> - **Base:** the rebuild finishes and the command returns 0.
+> - **Head:** the user gets a `FileNotFoundError` traceback and the venv is gone.
 
-```json
-{ "plugin": ["@aantoniadis/skills@git+https://github.com/aantoniadis/skills.git"] }
-```
+The maintainers fixed that bug in [#2350](https://github.com/pypa/pipx/pull/2350).
+All six thorough runs whose output we kept reported it. Version 0.17.0 on the same PR,
+three runs each on Opus 5.6:
 
-```json
-{ "plugin": ["/path/to/skills/opencode/skills.js"] }
-```
+| Search | Defects found, of 5 | Cost for each run | Time |
+| --- | --- | --- | --- |
+| One read, the default | 4, 3, 4 | $1.24 | under 3 minutes |
+| Thorough | 5, 5, 5 | $6.27 | about 10 minutes |
 
-Start a new session after an install or update.
+This is one small PR, and four of the five defects are ones our own runs
+found first. On other PRs it missed defects that were fixed later. The
+[full record](evals/thorough-focus/README.md) has those too.
 
-In Claude Code the plugin also brings a hook. Before Claude stops, it runs the
-page check on each note the session wrote, and sends the problems back once
-for each version of a note, at most three times. Codex and OpenCode follow
-the same rule from the skill text.
+## What a review looks like
 
-**Updates.** Every merge to the default branch is a release. Codex reinstalls
-the plugin when it starts on new commits. Claude Code updates by hand, or on
-its own once auto-update is on for the `aantoniadis` marketplace under
-`/plugin`:
+`pr-review-guide` writes a guide for a PR you did not write: what changed,
+where to look, what to ask the author.
 
-```bash
-claude plugin marketplace update aantoniadis && claude plugin update aantoniadis-skills@aantoniadis
-```
+![A review page: the bottom line at the top, then two points to look at, labeled "we ran it" and "reasoned, not run", then the first possible bug with its location and trigger](docs/images/pr-review-guide.png)
 
-OpenCode caches a Git-installed plugin; delete
-`~/.cache/opencode/packages/@aantoniadis` to fetch the current version. A
-checkout updates with `git pull`. For development, `claude --plugin-dir <checkout>`
-runs the checkout directly.
-
-### Original skills
-
-Our skills work with seven originals: Matt Pocock's `grilling`, `to-spec`,
-`to-tickets`, `implement`, and `implement-spec`, and HumanLayer's `show-me`
-and `visual-pr`.
-Install them once per machine, one route per host:
-
-```bash
-# Matt Pocock's skills: Claude Code
-claude plugin install mattpocock-skills@claude-plugins-official
-# Matt Pocock's skills: Codex
-codex plugin marketplace add mattpocock/skills
-codex plugin add mattpocock-skills@mattpocock
-# Matt Pocock's skills: OpenCode and other hosts (-a <agent> selects the host)
-npx skills@latest add mattpocock/skills -g   # later: npx skills@latest update
-# HumanLayer's skills: every host
-npx skills@latest add humanlayer/skills --skill show-me --skill visual-pr -g
-```
-
-`setup-tools` records where each copy is. Our skills name them
-`mattpocock:implement` or `humanlayer:visual-pr`
-([skills/REFERENCES.md](skills/REFERENCES.md)) and respect each author's
-choice of who runs it: `plan-change` invokes `grilling` through the host; the
-other six are user-invoked, so our skills finish their own deliverable and
-hand you the command, such as `/mattpocock-skills:to-spec` in Claude Code or
-`/to-spec` after an `npx skills` install. Each original then runs its own
-workflow, unchanged.
+*A sample page; the change in it is made up.*
 
 ## The skills
 
@@ -117,29 +69,36 @@ The skills start from context and settled choices, and ask only about open
 preferences or consequential decisions. Every claim sits next to its evidence:
 a pinned line, an executed check, a quote, or a label such as inferred or not
 inspected. `setup-tools` keeps what it learns in a
-[local record](skills/TOOL-SETUP.md) outside the repository.
+[local record](skills/setup-tools/shared/TOOL-SETUP.md) outside the repository.
 
-With the originals: `plan-change` hands agreed decisions to Matt's `to-spec`
-and `to-tickets`, Matt's `implement` builds an unblocked ticket and
-`implement-spec` lands a whole ticketed spec on one integration branch,
-`fix-bug` takes a reported symptom to a fixed, recorded cause, `find-bugs` runs before
-HumanLayer's `visual-pr` opens the PR, `pr-review-guide` serves the PR's
-human reviewer, and `check-acceptance` checks the built result against the
-requirements across a set of issues. `fit-change` places a change before
-`implement` writes it and checks its structure afterwards. `untangle` maps a
-component that has degraded and hands the chosen rework to `plan-change`. `whats-next` names the next step and
-its session when you are not sure. An original you run keeps its own
-behavior, such as committing or pushing, including after one of our handoffs;
-`grilling`, which `plan-change` invokes, works within that skill's scope.
+## Install
+
+The command above is for Claude Code. For Codex:
+
+```bash
+codex plugin marketplace add aantoniadis/skills && codex plugin add aantoniadis-skills@aantoniadis
+```
+
+For every other host, install all ten skills together:
+
+```bash
+npx skills add aantoniadis/skills --skill '*'
+```
+
+The skills run Python 3 scripts. [Installing](docs/install.md) has OpenCode,
+updates, the optional page renderer, and Matt Pocock's and HumanLayer's skills,
+which carry a plan from here through spec, tickets, implementation, and the PR.
+
+## More
 
 - [Using the skills together](docs/workflow.md): copyable prompts, project
   setup, handoffs, and artifact locations
 - [The light path](docs/light-path.md): a shorter workflow for contained
   changes in familiar code
-- [Clean structure](skills/CLEAN-STRUCTURE.md): what a refactoring should
+- [Clean structure](skills/setup-tools/shared/CLEAN-STRUCTURE.md): what a refactoring should
   leave behind, as principles with a check for each; `untangle`,
   `fit-change`, `plan-change`, and `fix-bug` hold code to it
-- [Corner cases](skills/CORNER-CASES.md): when a rare input is worth the
+- [Corner cases](skills/setup-tools/shared/CORNER-CASES.md): when a rare input is worth the
   complexity its handling adds, and the card that puts it to you
 
 ## License

@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/bug-cards"
-spec = importlib.util.spec_from_file_location("bug_cards_page", ROOT / "skills/render_page.py")
+spec = importlib.util.spec_from_file_location("bug_cards_page", ROOT / "skills/setup-tools/shared/render_page.py")
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 
@@ -213,7 +213,7 @@ class BugCardTests(unittest.TestCase):
             copy = Path(directory) / "bug-cards"
             shutil.copytree(FIXTURES, copy)
             (copy / "report.md").write_text(page.with_label_key(CARDS.replace("predicted: read from", "read from")))
-            checked = subprocess.run([sys.executable, str(ROOT / "skills/render_page.py"), str(copy / "report.md"), "--check"],
+            checked = subprocess.run([sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(copy / "report.md"), "--check"],
                                      capture_output=True, text=True)
             self.assertNotEqual(checked.returncode, 0)
             self.assertIn("predicted", checked.stderr)
@@ -329,13 +329,13 @@ class BugCardTests(unittest.TestCase):
 
     def test_review_example_passes_check_review(self):
         example = ROOT / "tests/fixtures/report-layout/report.md"
-        checked = subprocess.run([sys.executable, str(ROOT / "skills/render_page.py"), str(example), "--check", "--review", "--markdown-only"],
+        checked = subprocess.run([sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(example), "--check", "--review", "--markdown-only"],
                                  capture_output=True, text=True)
         self.assertEqual(checked.returncode, 0, checked.stderr)
         with tempfile.TemporaryDirectory() as directory:  # the companion renders and checks from a copy
             copy = Path(directory) / "report-layout"
             shutil.copytree(example.parent, copy)
-            command = [sys.executable, str(ROOT / "skills/render_page.py"), str(copy / "report.md"), "--review", "--sync-labels"]
+            command = [sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(copy / "report.md"), "--review", "--sync-labels"]
             rendered = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(rendered.returncode, 0, rendered.stderr)
             checked = subprocess.run(command + ["--check"], capture_output=True, text=True)
@@ -348,7 +348,7 @@ class BugCardTests(unittest.TestCase):
             shutil.copytree(FIXTURES, copy)
             for name in ("report.md", "not-run.md", "none-found.md"):
                 with self.subTest(fixture=name):
-                    command = [sys.executable, str(ROOT / "skills/render_page.py"), str(copy / name), "--review"]
+                    command = [sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(copy / name), "--review"]
                     rendered = subprocess.run(command + ["--sync-labels"], capture_output=True, text=True)
                     self.assertEqual(rendered.returncode, 0, rendered.stderr)
                     checked = subprocess.run(command + ["--check"], capture_output=True, text=True)

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("reading_page", ROOT / "skills/render_page.py")
+spec = importlib.util.spec_from_file_location("reading_page", ROOT / "skills/setup-tools/shared/render_page.py")
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 

@@ -5,7 +5,7 @@ guidance: [rethinking Claude Code best practices](https://claude.dev/blog/rethin
 [unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/), and any newer post on
 [claude.dev](https://claude.dev/blog/) about skills, prompts, or the current model. Where
 an older source disagrees, the newer one holds. Apply our
-[technical-English guide](skills/TECHNICAL-ENGLISH.md). Check that edits
+[technical-English guide](skills/setup-tools/shared/TECHNICAL-ENGLISH.md). Check that edits
 preserve conditions, permissions, obligations, and evidence limits.
 
 ## Skill authoring checklist
@@ -41,6 +41,9 @@ Check each before a skill change ships:
   every host, and in Claude Code backs the page check with the Stop hook in
   `hooks/`. A hook changes no skill's contract: what it enforces, the prose
   still says.
+- A file that several skills use lives in `skills/setup-tools/shared/`.
+  `npx skills` copies skill folders only, so a file beside them is missing
+  after that install; `tests/test_skill_namespace.py` refuses one.
 - One term per concept across all skill files; no dates or versions that go
   stale, except inside a marked example.
 - Validate: `claude plugin validate .` and `claude plugin validate skills`,
@@ -67,5 +70,5 @@ Bump the version in `package.json`, `.claude-plugin/plugin.json`, and
 differ. Run `python3 -m unittest discover -s tests -q` and the two validate
 commands; the report and rework-map fixture tests render a diagram, and the
 check refuses a page that leaves one as source, so run
-`npm ci --prefix skills/diagram-renderer` once in a fresh checkout. Every merge
+`npm ci --prefix skills/setup-tools/shared/diagram-renderer` once in a fresh checkout. Every merge
 to `main` is a release: tag the merge commit `v<version>`.

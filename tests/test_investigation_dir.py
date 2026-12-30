@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/investigation_dir.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/setup-tools/shared/investigation_dir.py"
 
 
 def run(*args, cwd):

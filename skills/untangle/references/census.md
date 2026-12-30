@@ -4,7 +4,7 @@ Read when listing the decision sites of a feature, breaking a decision on
 purpose, or choosing how to get the edges for the dependency view. No single
 kind of evidence finds every site, and each fails in a known way, so take
 them together and read where they disagree. Label every result as
-[evidence](../../EVIDENCE.md) says.
+[evidence](../../setup-tools/shared/EVIDENCE.md) says.
 
 ## Contents
 

@@ -8,7 +8,7 @@ import tempfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("page", ROOT / "skills/render_page.py")
+spec = importlib.util.spec_from_file_location("page", ROOT / "skills/setup-tools/shared/render_page.py")
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 
@@ -30,7 +30,7 @@ class LearningPlanPageTests(unittest.TestCase):
                 text = source.replace('RESULT', result).replace('ORIGIN', origin)
                 note.write_text(text)
                 with self.subTest(result=result, origin=origin):
-                    command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(note),
+                    command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note),
                                '--check', '--markdown-only', '--sync-labels']
                     checked = subprocess.run(command, capture_output=True, text=True)
                     self.assertEqual(checked.returncode == 0, valid, checked.stderr)
@@ -58,7 +58,7 @@ class LearningPlanPageTests(unittest.TestCase):
             mixed = source.replace('Q — proposed: [queue decision](#candidate)', 'Q — [existing queue](source.py#L1)')
             for text in (source, mixed):
                 note.write_text(text)
-                checked = subprocess.run([sys.executable, str(ROOT / 'skills/render_page.py'), str(note), '--check',
+                checked = subprocess.run([sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note), '--check',
                                           '--markdown-only', '--sync-labels'], capture_output=True, text=True)
                 self.assertEqual(checked.returncode, 0, checked.stderr)
             for text, error in ((source.replace('W — proposed:', 'W —'), 'pinned line'),
@@ -81,7 +81,7 @@ class LearningPlanPageTests(unittest.TestCase):
     def test_cli_rejects_unfilled_prose_but_preserves_literal_code(self):
         with tempfile.TemporaryDirectory() as directory:
             note = Path(directory) / 'note.md'
-            command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(note), '--sync-labels']
+            command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note), '--sync-labels']
             for options in (['--check'], []):
                 with self.subTest(options=options):
                     source = '# Explanation\n\n**Answer:** {{central_answer}}\n'
@@ -99,7 +99,7 @@ class LearningPlanPageTests(unittest.TestCase):
     def test_markdown_cli_checks_local_links_and_fence_citations(self):
         with tempfile.TemporaryDirectory() as directory:
             note = Path(directory) / 'note.md'
-            command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(note), '--check', '--sync-labels']
+            command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note), '--check', '--sync-labels']
             for content, error in (
                 ('[source](missing.py#L1)', 'Missing local file'),
                 ('```python url="missing.py#L1"\nvalue = 2\n```', 'Missing local file'),
@@ -150,7 +150,7 @@ class LearningPlanPageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             note = Path(directory) / 'note.md'
             note.write_text('# Explanation\n\n**Answer:** Illustrative value.\n\n```python\nvalue = 1\n```\n')
-            command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(note), '--sync-labels']
+            command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note), '--sync-labels']
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             html = note.with_suffix('.html').read_bytes()
@@ -230,7 +230,7 @@ Unknown: blocked by recovery.
         with tempfile.TemporaryDirectory() as directory:
             note = Path(directory) / 'note.md'
             note.write_text('# Note\n\n## Questions answered\n\n| Question | Status | Answer and evidence | Follow-up |\n| --- | --- | --- | --- |\n| Retry? | Partial | Unknown | |\n')
-            result = subprocess.run([sys.executable, str(ROOT / 'skills/render_page.py'), str(note), '--check'], capture_output=True, text=True)
+            result = subprocess.run([sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(note), '--check'], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Questions answered', result.stderr)
 

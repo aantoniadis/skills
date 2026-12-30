@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("structure_view", ROOT / "skills/structure_view.py")
+spec = importlib.util.spec_from_file_location("structure_view", ROOT / "skills/setup-tools/shared/structure_view.py")
 view = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(view)
 FIXTURE = ROOT / "tests/fixtures/rework-map/rework-map.md"

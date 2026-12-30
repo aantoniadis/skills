@@ -4,9 +4,11 @@ description: Maps how an existing component really works, finds one rule's logic
 argument-hint: "<component, directory, or flow to untangle; what hurts about it, if you know>"
 ---
 
-For helper loading, follow [package references](../REFERENCES.md). Write in
-the shared [technical English](../TECHNICAL-ENGLISH.md), with every claim
-bounded by its [evidence](../EVIDENCE.md).
+For helper loading, follow [package references](../setup-tools/shared/REFERENCES.md).
+If it is missing, the package is incomplete: stop, and give the user
+`npx skills add aantoniadis/skills --skill '*'`.
+Write in the shared [technical English](../setup-tools/shared/TECHNICAL-ENGLISH.md), with every claim
+bounded by its [evidence](../setup-tools/shared/EVIDENCE.md).
 
 # Untangle
 
@@ -26,12 +28,12 @@ Each step below gives its goal, commands, checkpoint, and when it is done. Read 
 
 Before the kickoff, look at the target's size and its history, as the step details say. When the request names a component, look also for its earlier map: the `investigation_dir.py` command below says what the location already holds. An existing `rework-map.md` is resumed, as [working with the user](#working-with-the-user) says, and the choices its kickoff settled hold.
 
-Hold the kickoff round from [asking](../ASKING.md), with the questions the request leaves open: the scope (recommend where change is paid most, from [`change_coupling.py`](scripts/change_coupling.py)), the deliverable, an HTML companion or text only, and how to work together, as [step details](references/steps.md#1-agree-the-scope-and-establish-what-runs) list with the recommendation for each.
+Hold the kickoff round from [asking](../setup-tools/shared/ASKING.md), with the questions the request leaves open: the scope (recommend where change is paid most, from [`change_coupling.py`](scripts/change_coupling.py)), the deliverable, an HTML companion or text only, and how to work together, as [step details](references/steps.md#1-agree-the-scope-and-establish-what-runs) list with the recommendation for each.
 
 Then establish the ground. Create the investigation location and its run records first, under the topic `untangle-<component>`, where a follow-up looks for the map:
 
 ```bash
-inv="$(python3 <package>/skills/investigation_dir.py untangle-<component> <project>)" && mkdir -p "$inv/runs" && echo "$inv"
+inv="$(python3 <package>/skills/setup-tools/shared/investigation_dir.py untangle-<component> <project>)" && mkdir -p "$inv/runs" && echo "$inv"
 ```
 
 When the script says the location already holds notes, read them before you write there, and start a new map only when it holds no `rework-map.md`. Record the revision and the configuration, and run the baseline and the coverage run, as the step details say. When the scope cannot run here, try [setup-tools](../setup-tools/SKILL.md)'s repair route, then follow the step details.
@@ -74,7 +76,7 @@ Write what you found as **problems**, as [map format](references/map-format.md#p
 
 **A structure problem** is a weak point of the behavior map: a place where the code makes a behavior hard to find, follow, or change. It gets one of the ten names the step details define, such as scattered rule or shapeless data, with the evidence that confirms it.
 
-Classify every special case that has a row in the map, as the step details say. One that is *reached* and whose handling bends the design, as [corner cases](../CORNER-CASES.md) lists, is a **corner case**, the third kind of problem; until the user chooses, it stays as it is.
+Classify every special case that has a row in the map, as the step details say. One that is *reached* and whose handling bends the design, as [corner cases](../setup-tools/shared/CORNER-CASES.md) lists, is a **corner case**, the third kind of problem; until the user chooses, it stays as it is.
 
 **Behavior to decide** is what the component does that may be wrong or unwanted, such as two sites that give different results for the same input. It gets no structure name; its fix is a handoff to [fix-bug](../fix-bug/SKILL.md) or [plan-change](../plan-change/SKILL.md), as the step details say.
 
@@ -88,11 +90,11 @@ Done when every behavior with more than one decision site, every difference the 
 
 ## 6. Propose the rework
 
-When the deliverable includes a proposal, follow [rework](references/rework.md) and the step details: group the findings under the change that removes them, describe the recommended **target** and its alternatives, one of which leaves the structure as it is, run the checks of [clean structure](../CLEAN-STRUCTURE.md#applying-them-to-a-target) on it, and give its ordered steps, each behavior-preserving, each with the **pin** that protects it: a test seen failing once against a deliberate break.
+When the deliverable includes a proposal, follow [rework](references/rework.md) and the step details: group the findings under the change that removes them, describe the recommended **target** and its alternatives, one of which leaves the structure as it is, run the checks of [clean structure](../setup-tools/shared/CLEAN-STRUCTURE.md#applying-them-to-a-target) on it, and give its ordered steps, each behavior-preserving, each with the **pin** that protects it: a test seen failing once against a deliberate break.
 
-When the findings do not justify a restructuring, recommend leaving the structure as it is. The proposal is then the pins for the behavior no test protects, and the check that keeps the stated design true; step 7 still writes those pins.
+When the findings do not justify a restructuring, recommend keeping the structure. The proposal is then the pins for the behavior no test protects, and the check that keeps the stated design true; step 7 still writes those pins.
 
-Before the checkpoint, when the recommended target touches more than five files, removes a check at a trust boundary, or the user asks, a [second reader](../FRESH-REVIEW.md) compares the proposal with its sources, with the questions the step details list. Its findings change the sketches, the steps, and the list of step 7, so it reads before the user chooses and before a lock test is written.
+Before the checkpoint, when the recommended target touches more than five files, removes a check at a trust boundary, or the user asks, a [second reader](../setup-tools/shared/FRESH-REVIEW.md) compares the proposal with its sources, with the questions the step details list. Its findings change the sketches, the steps, and the list of step 7, so it reads before the user chooses and before a lock test is written.
 
 Checkpoint: the user chooses the target. Changing a behavior is never part of a rework step: it stays a problem of the kind behavior to decide.
 
@@ -100,15 +102,15 @@ Done when the user has chosen a target, or the choice is listed as open with the
 
 ## 7. Lock the behavior
 
-With a rework proposal, write the lock tests into the project's tests now, before anyone moves code. A request for a rework, or no answer, does not stop them: they change no behavior, and the rework is unsafe without them. Only when the user said the project must not change, write them at the investigation location and say in the delivery that they are not in the project. Follow [lock tests](references/lock-tests.md): list what to lock, write each test at a seam the rework keeps, and see each one fail with `break_probe.py --with-local-changes`, as the step details say.
+With a rework proposal, write the lock tests into the project's tests now, before anyone moves code. A request for a rework, or no answer, does not stop them: they change no behavior, and the rework is unsafe without them. Only when the user said the project must not change, write them at the investigation location and say so in the delivery. Follow [lock tests](references/lock-tests.md): list what to lock, write each test at a seam the rework keeps, and see each one fail with `break_probe.py --with-local-changes`, as the step details say.
 
-Leave the tests in the working tree, and commit them only within authorization, as [asking](../ASKING.md) says. They are the first step of the rework: the steps that follow name them as their pins.
+Leave the tests in the working tree, and commit them only within authorization, as `ASKING.md` says. They are the rework's first step; later steps name them as their pins.
 
 Done when every behavior on the list has a test seen red under its break and green on the code as it is, or a recorded reason it has none, and the whole suite passes.
 
 ## 8. Record and deliver
 
-Keep one `rework-map.md` at the investigation location. For a new map, fill [map-template.md](references/map-template.md) as [map-format.md](references/map-format.md) says, removing unused prompts; update an existing map in place. Draw its pictures and excerpts as the step details say. Before every delivery, including each checkpoint, rewrite *In short* and *Limits* for the map as it now stands, then run `python3 <package>/skills/render_page.py <rework-map.md> --check --sync-labels --markdown-only`, and for a chosen HTML companion follow the [shared page workflow](../HTML-PAGES.md) and run the check without `--markdown-only`.
+Keep one `rework-map.md` at the investigation location. For a new map, fill [map-template.md](references/map-template.md) as [map-format.md](references/map-format.md) says, removing unused prompts; update an existing map in place. Draw its pictures and excerpts as the step details say. Before every delivery, including each checkpoint, rewrite *In short* and *Limits* for the map as it now stands, then run `python3 <package>/skills/setup-tools/shared/render_page.py <rework-map.md> --check --sync-labels --markdown-only`, and for a chosen HTML companion follow the [shared page workflow](../setup-tools/shared/HTML-PAGES.md) and run the check without `--markdown-only`.
 
 The check confirms that a pinned line exists. It cannot tell whether the line says what your sentence claims. Print every pin beside its source text, read the list against the map, and recount every number the map states:
 
@@ -130,7 +132,7 @@ Done when the map passes the check, the pins have been read against it, the chat
 
 ## Working with the user
 
-Each checkpoint is a round from [asking](../ASKING.md), worded as the step details say. Each question lives in the **Decision:** of the problem it decides; a question no problem holds goes under *Other questions* in the plan.
+Each checkpoint is a round from `ASKING.md`, worded as the step details say. Each question lives in the **Decision:** of the problem it decides; a question no problem holds goes under *Other questions* in the plan.
 
 When nobody answers, as in an unattended run, hold no checkpoint: continue through the steps, write each checkpoint's questions into the decisions of their problems, and deliver once at the end. Then:
 

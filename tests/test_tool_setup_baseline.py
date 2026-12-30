@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/tool_setup_path.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/setup-tools/shared/tool_setup_path.py"
 SECRET = "FAKE_SECRET_FOR_BASELINE_TEST"
 
 

@@ -11,7 +11,7 @@ from unittest.mock import patch
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("reading_page", ROOT / "skills/render_page.py")
+spec = importlib.util.spec_from_file_location("reading_page", ROOT / "skills/setup-tools/shared/render_page.py")
 page = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(page)
 
@@ -135,7 +135,7 @@ class ReviewReportTests(unittest.TestCase):
         for meta in ('head: nonsense', 'base: main', 'repository: not-a-repository', 'kind: review', 'kind: acceptance-report'):
             self.reject('---\n' + meta + '\n---\n' + REPORT, 'Front matter')
             self.note.write_text('---\n' + meta + '\n---\n' + REPORT)
-            checked = subprocess.run([sys.executable, str(ROOT / 'skills/render_page.py'), str(self.note),
+            checked = subprocess.run([sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(self.note),
                                       '--check', '--review', '--sync-labels', '--markdown-only'], capture_output=True, text=True)
             self.assertNotEqual(checked.returncode, 0)
             self.assertIn('Front matter', checked.stderr)
@@ -342,7 +342,7 @@ class ReviewReportTests(unittest.TestCase):
             page.check_review_tables(source, str(soup))
 
     def test_cli_enforces_same_contract_with_and_without_html(self):
-        command = [sys.executable, str(ROOT / "skills/render_page.py"), str(self.note), "--review"]
+        command = [sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(self.note), "--review"]
         self.assertEqual(subprocess.run(command+["--check", "--sync-labels"], capture_output=True).returncode, 0)
         self.assertFalse(self.note.with_suffix('.html').exists())
         self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)
@@ -352,7 +352,7 @@ class ReviewReportTests(unittest.TestCase):
 
     def test_markdown_only_retains_review_structure_checks(self):
         self.note.with_suffix('.html').write_text('An old companion awaiting regeneration.')
-        command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(self.note),
+        command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(self.note),
                    '--check', '--markdown-only', '--review', '--sync-labels']
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -368,7 +368,7 @@ class ReviewReportTests(unittest.TestCase):
         # Agents reran --check once per failure; one run names them all, numbered, and still exits 1.
         self.note.write_text(REPORT.replace("| Not inspected |", "|  |")
                              .replace('([intent.md:1](intent.md#L1))', '(no accessible intent)'))
-        command = [sys.executable, str(ROOT / "skills/render_page.py"), str(self.note), "--review", "--check"]
+        command = [sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(self.note), "--review", "--check"]
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stderr)
         for number, message in enumerate(("fill every table cell", "link the intent source",
@@ -407,7 +407,7 @@ class ReviewReportTests(unittest.TestCase):
         self.assertEqual(len(page.parse(html).select('pre.mermaid-source')), 2)
         self.assertEqual(stderr.getvalue().splitlines(), [
             f'Diagram {n} left as source: no diagram renderer runs here (install Beautiful Mermaid:'
-            f' npm ci --prefix {ROOT / "skills/diagram-renderer"}, or the Mermaid CLI).' for n in (1, 2)])
+            f' npm ci --prefix {ROOT / "skills/setup-tools/shared/diagram-renderer"}, or the Mermaid CLI).' for n in (1, 2)])
 
     def test_auto_renderer_tries_the_cli_when_beautiful_mermaid_rejects_a_diagram(self):
         source = '# Fixture\n\n```mermaid\nsequenceDiagram\n  A-xB: stop\n```\n'
@@ -430,7 +430,7 @@ class ReviewReportTests(unittest.TestCase):
                    'Source map:\n- E → S — [source.py:2](source.py#L2)\n\n## Requirements')
         source = REPORT.replace('## Requirements', diagram, 1)
         recorded = source.replace('### Provenance\n', '### Provenance\n\nDiagram renderer unavailable: neither backend runs here.\n')
-        command = [sys.executable, str(ROOT / 'skills/render_page.py'), str(self.note), '--check']
+        command = [sys.executable, str(ROOT / 'skills/setup-tools/shared/render_page.py'), str(self.note), '--check']
         for text, refused in ((source, True), (recorded, False)):
             with self.subTest(refused=refused):
                 self.note.write_text(page.with_label_key(text))
@@ -559,7 +559,7 @@ class ChangedFileCoverageTests(unittest.TestCase):
         return [p for p in page.review_problems(source, self.note, repo) if "files that differ" in p]
 
     def test_cli_takes_the_checkout_from_repo(self):
-        command = [sys.executable, str(ROOT / "skills/render_page.py"), str(self.note), "--check", "--review",
+        command = [sys.executable, str(ROOT / "skills/setup-tools/shared/render_page.py"), str(self.note), "--check", "--review",
                    "--sync-labels", "--markdown-only", "--repo", str(self.repo)]
         self.note.write_text(self.report(self.every_file()))
         result = subprocess.run(command, capture_output=True, text=True)

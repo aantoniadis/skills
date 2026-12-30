@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "aantoniadis-skills"
+SHARED = ("../setup-tools/shared/", "shared/")  # from another skill, and from setup-tools itself
 
 
 def original_skills():
@@ -27,6 +28,10 @@ def original_skills():
 
 
 def check_references():
+    # `npx skills` copies skill folders only: a file beside them, or a link out of them, breaks that install.
+    tracked = subprocess.run(["git", "ls-files", "skills"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    beside = [name for name in tracked.splitlines() if not (ROOT / "/".join(name.split("/")[:2]) / "SKILL.md").is_file()]
+    assert not beside, ("move these into skills/setup-tools/shared", beside)
     upstream = original_skills()
     skills = {p.parent.name: p for p in ROOT.glob("skills/**/SKILL.md")}
     for name in upstream:
@@ -41,7 +46,7 @@ def check_references():
         assert not policy.exists(), policy
         body = text.split("\n---\n", 1)[1]
         if PACKAGE + ":" in body or "mattpocock:" in body or "humanlayer:" in body:
-            assert "[package references](../REFERENCES.md)" in body, path
+            assert f"[package references]({SHARED[name == 'setup-tools']}REFERENCES.md)" in body, path
     versions = set()
     for runtime in (".codex-plugin", ".claude-plugin"):
         manifest = json.loads((ROOT / runtime / "plugin.json").read_text())
@@ -75,7 +80,9 @@ def check_references():
         for target in re.findall(r"\]\(([^\s)]+)\)", prose):
             if "://" in target or target.startswith(("#", "/")):
                 continue
-            assert (path.parent / target.split("#", 1)[0]).exists(), (path, target)
+            linked = (path.parent / target.split("#", 1)[0]).resolve()
+            assert linked.exists(), (path, target)
+            assert linked.is_relative_to(ROOT / "skills") or not path.is_relative_to(ROOT / "skills"), (path, target)
     # Authoring conventions from AGENTS.md "Skill authoring checklist": a third-person trigger description
     # with "Use when" and "Not for", an argument hint, one preamble, a bounded body, and a contents list on long references.
     for name, path in skills.items():
@@ -89,7 +96,10 @@ def check_references():
         assert len(description) <= 1024 and re.match(r"[A-Z][a-z]+s[ ,]", description), (name, description[:60])
         assert "Use when" in description and "Not for" in description, (name, description[:60])
         assert re.search(r"^argument-hint: ", front, re.M), name
-        assert body.lstrip().startswith("For helper loading, follow [package references](../REFERENCES.md)."), name
+        assert body.lstrip().startswith(
+            f"For helper loading, follow [package references]({SHARED[name == 'setup-tools']}REFERENCES.md)."), name
+        # A single-skill install has no setup-tools beside it, so the skill itself must say what to install.
+        assert name == "setup-tools" or "npx skills add aantoniadis/skills --skill '*'" in body, name
         assert body.count("\n") < 500, name
     for path in ROOT.glob("skills/**/*.md"):
         if "node_modules" in path.parts or "assets" in path.parts or path.name in ("SKILL.md",) or path.name.endswith("-template.md"):

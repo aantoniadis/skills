@@ -10,7 +10,7 @@ import importlib.util
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/diagnosis"
-SCRIPT = ROOT / "skills/render_page.py"
+SCRIPT = ROOT / "skills/setup-tools/shared/render_page.py"
 _spec = importlib.util.spec_from_file_location("page", SCRIPT)
 page = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(page)

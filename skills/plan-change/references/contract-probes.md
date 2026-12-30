@@ -64,8 +64,8 @@ after release, or the limit plus one.
 
 Keep probes in the investigation location or on a throwaway branch, outside
 production code. Record each run in Verification with origin Executed here, as
-[evidence](../../EVIDENCE.md) says. Ask first before a
-[probe that needs a yes](../../EVIDENCE.md#probes-that-need-a-yes), such as one
+[evidence](../../setup-tools/shared/EVIDENCE.md) says. Ask first before a
+[probe that needs a yes](../../setup-tools/shared/EVIDENCE.md#probes-that-need-a-yes), such as one
 on shared or external systems or one that needs new credentials. Continue other
 probes while you wait.
 

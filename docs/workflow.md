@@ -58,17 +58,17 @@ use `$` instead in Codex. In OpenCode, run a skill with
 `opencode run --command <name>` or the `/skills` menu. Hosts can also select
 skills through their normal discovery. Each of our skills except find-bugs,
 setup-tools, and whats-next opens with a kickoff round from
-[asking](../skills/ASKING.md) for the choices your
+[asking](../skills/setup-tools/shared/ASKING.md) for the choices your
 prompt leaves open, one recommendation per question; a prompt that states them
 skips those questions, "go" takes the recommendations, and a small diff (at most
 5 files and 150 changed lines) takes them without a round.
 
 Matt's and HumanLayer's originals are installed through their own routes
-([original skills](../README.md#original-skills)) and registered by the host:
+([original skills](install.md#original-skills)) and registered by the host:
 `/mattpocock-skills:implement` in Claude Code, `$mattpocock-skills:implement`
 in Codex, `/implement` or the `skill` tool in OpenCode; an `npx skills`
 install registers each as `/<name>`. Our skills keep each author's choice of
-who runs it, as [package references](../skills/REFERENCES.md) say: `grilling`
+who runs it, as [package references](../skills/setup-tools/shared/REFERENCES.md) say: `grilling`
 is invoked through the host; `to-spec`, `to-tickets`, `implement`,
 `implement-spec`, `show-me`, and `visual-pr` are user-invoked, so our skill finishes its deliverable and
 hands you the command. A call inside an original such as Matt's `/tdd` means
@@ -90,7 +90,7 @@ For reusable preparation, name the work the tools should support:
 ```
 
 This discovers tools, prepares useful capabilities, and checks real operations.
-It saves a [local tool record](../skills/TOOL-SETUP.md) outside the repository.
+It saves a [local tool record](../skills/setup-tools/shared/TOOL-SETUP.md) outside the repository.
 Later skills locate it directly; setup leaves project instructions and tracked
 files unchanged. [Setup guide](setup-tools.md).
 

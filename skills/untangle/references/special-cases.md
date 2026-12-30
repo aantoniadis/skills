@@ -81,7 +81,7 @@ when the reason may no longer hold. Then name what the case points to:
 
 A *reached* case can still cost more than it is worth: a flag passed through
 layers, a branch in the general path, or state kept only for it. Weigh it as
-[corner cases](../../CORNER-CASES.md) says, with its own card in the map, and
+[corner cases](../../setup-tools/shared/CORNER-CASES.md) says, with its own card in the map, and
 let the user choose between keeping it, isolating it, and rejecting the case.
 
 ## Before proposing a removal

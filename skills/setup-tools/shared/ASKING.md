@@ -54,7 +54,7 @@ conversation controls.
 The **investigation location** holds a skill's notes, reports, and probes:
 the path on an `Investigations:` line in the project's instructions, such as
 ``- Investigations: `docs/investigations` ``, else `.scratch/<topic>/` in the
-project root. `python3 <package>/skills/investigation_dir.py <topic> <project>`
+project root. `python3 <package>/skills/setup-tools/shared/investigation_dir.py <topic> <project>`
 creates it and prints it; for `.scratch/` in a Git checkout it also adds
 `/.scratch/` to the local exclude file, which Git never commits.
 

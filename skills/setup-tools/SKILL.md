@@ -4,9 +4,9 @@ description: Discovers, checks, and prepares a project's tools (tests, search, s
 argument-hint: "Optional: the project directory, or the skills you plan to run here"
 ---
 
-For helper loading, follow [package references](../REFERENCES.md). Write in
-the shared [technical English](../TECHNICAL-ENGLISH.md), with results bounded
-by their [evidence](../EVIDENCE.md).
+For helper loading, follow [package references](shared/REFERENCES.md). Write in
+the shared [technical English](shared/TECHNICAL-ENGLISH.md), with results bounded
+by their [evidence](shared/EVIDENCE.md).
 When a file this skill told you to read is no longer in your context, read
 it again before the step that uses it.
 
@@ -14,7 +14,7 @@ it again before the step that uses it.
 
 Prepare tools that will help the intended work, and leave practical usage
 information for later sessions. Follow the host's normal execution and
-permission model. Read [local tool setup](../TOOL-SETUP.md) for storage,
+permission model. Read [local tool setup](shared/TOOL-SETUP.md) for storage,
 reuse, and the project-file rules; all setup output stays untracked and
 project files stay as the user left them.
 
@@ -28,7 +28,7 @@ disabled or allowed to fail. Step 2 tries each one. Inspect the host's
 available tools and relevant installed integrations. Prefer existing project
 commands and native host capabilities.
 
-Use the capability table in [CODE-TOOLS.md](../CODE-TOOLS.md) as a guide to
+Use the capability table in [CODE-TOOLS.md](shared/CODE-TOOLS.md) as a guide to
 useful options. Select capabilities for this project and work; there is no
 required tool stack or inventory of every installed plugin. Search, tests,
 static checks, and history often suffice. Semantic navigation, coverage, a
@@ -51,7 +51,7 @@ runs is listed with where it is defined.
 ## 2. Try existing operations
 
 Before the first check or preparation command that can write project files,
-take the baseline in [local tool setup](../TOOL-SETUP.md#preserve-project-files).
+take the baseline in [local tool setup](shared/TOOL-SETUP.md#preserve-project-files).
 Try a small relevant operation with the existing capability: one focused
 test, navigation to a known definition, an actual index query, or a browser
 operation against the intended application. Use the interface the next
@@ -60,20 +60,20 @@ operation that now fails is a gap. When a skill that writes a note is
 planned (`explain`, `plan-change`, `fix-bug`, `pr-review-guide`,
 `check-acceptance`, `fit-change`, or `untangle`), include the report checker
 among the operations to try, on that skill's template in its `references/`
-folder: `python3 <package>/skills/render_page.py <template> --check --markdown-only`,
+folder: `python3 <package>/skills/setup-tools/shared/render_page.py <template> --check --markdown-only`,
 with `--review` for `pr-review-guide/references/report-template.md` and
 `--acceptance` for `check-acceptance/references/report-template.md`. When
 several are planned, one template is enough.
 It reports the template's unfilled prompts, which shows the checker and its
 dependencies run; an import error names a missing dependency
-([check mechanics](../HTML-PAGES.md#check-mechanics-and-meaning-separately)).
+([check mechanics](shared/HTML-PAGES.md#check-mechanics-and-meaning-separately)).
 When an HTML page with diagrams is expected, also check the diagram backend
-that [renderer](../RENDERER.md#optional-diagram-renderer) describes.
+that [renderer](shared/RENDERER.md#optional-diagram-renderer) describes.
 
 For a model-invoked original skill, read its `SKILL.md` at the found path.
 For a user-invoked one, check that the file is readable, as with
 `test -r <path>`, and leave its contents unread, as
-[package references](../REFERENCES.md) say. A listing entry without a
+[package references](shared/REFERENCES.md) say. A listing entry without a
 readable file is a gap.
 
 For a tool that can silently return incomplete output, compare against an
@@ -123,7 +123,7 @@ or their remaining setup and usable fallback are clear.
 ## 4. Save the local result
 
 Save useful operations, setup details, observed results, and traps according
-to [local tool setup](../TOOL-SETUP.md), including each original skill's
+to [local tool setup](shared/TOOL-SETUP.md), including each original skill's
 path and its version or install date. Keep detailed logs out of the brief
 record. Later skills can rediscover ordinary commands cheaply from the
 project; retain information that would otherwise be lost or expensive to

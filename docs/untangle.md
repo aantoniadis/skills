@@ -144,7 +144,7 @@ worth it, and the author who carries it out.
   readable functions, and decisions with their data, each
   checked on the code today and on the target, so a lead sees what the
   rework buys, drawn as a scorecard of today against proposed. The
-  [clean structure](../skills/CLEAN-STRUCTURE.md) guide holds the check for
+  [clean structure](../skills/setup-tools/shared/CLEAN-STRUCTURE.md) guide holds the check for
   each. Then come the lock tests and the steps.
 - **What is sound**, and **How it works today** as the reference the
   problems cite, folded on the page until opened.

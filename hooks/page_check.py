@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKER = ROOT / "skills" / "render_page.py"
+CHECKER = ROOT / "skills/setup-tools/shared/render_page.py"
 NOTE_KINDS = ("understanding-note", "plan", "diagnosis-note", "pr-review-guide", "acceptance-report",
               "rework-map", "change-card")
 KIND_FLAGS = {"pr-review-guide": ["--review"], "acceptance-report": ["--acceptance"]}

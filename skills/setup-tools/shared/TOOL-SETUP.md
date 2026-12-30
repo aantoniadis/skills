@@ -17,7 +17,7 @@ Use the helper's physical package path and an explicit absolute project path;
 the current directory can be anywhere:
 
 ```bash
-python3 <package>/skills/tool_setup_path.py /absolute/project-directory
+python3 <package>/skills/setup-tools/shared/tool_setup_path.py /absolute/project-directory
 ```
 
 It prints a path without creating anything; `--show` prints the record
@@ -61,7 +61,7 @@ command. This example illustrates useful context; it is not a record schema.
 Immediately before creating or updating the record, resolve it again with:
 
 ```bash
-python3 <package>/skills/tool_setup_path.py --for-write /absolute/project-directory
+python3 <package>/skills/setup-tools/shared/tool_setup_path.py --for-write /absolute/project-directory
 ```
 
 This also rejects a Git-tracked destination, including one in another checkout
@@ -86,8 +86,8 @@ of the project files; compare against it once, as the last step before
 reporting completion:
 
 ```bash
-python3 <package>/skills/tool_setup_path.py --baseline /absolute/project-directory
-python3 <package>/skills/tool_setup_path.py --compare /absolute/project-directory
+python3 <package>/skills/setup-tools/shared/tool_setup_path.py --baseline /absolute/project-directory
+python3 <package>/skills/setup-tools/shared/tool_setup_path.py --compare /absolute/project-directory
 ```
 
 In Git, the baseline covers content, mode, and symlink changes in tracked and

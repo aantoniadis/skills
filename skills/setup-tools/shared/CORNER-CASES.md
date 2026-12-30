@@ -70,8 +70,8 @@ recommendations. **Build in** needs the developer's own answer.
 ## Where the card goes
 
 Write the card where the decision is read: the change card or the slice's
-placement in [fit-change](fit-change/SKILL.md), the plan's decision record in
-[plan-change](plan-change/SKILL.md), the diagnosis in
-[fix-bug](fix-bug/SKILL.md), and a problem of the kind *corner case* in a rework map of
-[untangle](untangle/SKILL.md). Record the chosen option and its authority:
+placement in [fit-change](../../fit-change/SKILL.md), the plan's decision record in
+[plan-change](../../plan-change/SKILL.md), the diagnosis in
+[fix-bug](../../fix-bug/SKILL.md), and a problem of the kind *corner case* in a rework map of
+[untangle](../../untangle/SKILL.md). Record the chosen option and its authority:
 the developer's answer, or the default applied because nobody answered.

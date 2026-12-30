@@ -4,9 +4,11 @@ description: "Tells the user which skill to run next in the change workflow and 
 argument-hint: "Optional: what you just finished, or what you want to achieve"
 ---
 
-For helper loading, follow [package references](../REFERENCES.md). Write in
-the shared [technical English](../TECHNICAL-ENGLISH.md); name the evidence
-behind the placement, as [evidence](../EVIDENCE.md) says.
+For helper loading, follow [package references](../setup-tools/shared/REFERENCES.md).
+If it is missing, the package is incomplete: stop, and give the user
+`npx skills add aantoniadis/skills --skill '*'`.
+Write in the shared [technical English](../setup-tools/shared/TECHNICAL-ENGLISH.md); name the evidence
+behind the placement, as [evidence](../setup-tools/shared/EVIDENCE.md) says.
 When a file this skill told you to read is no longer in your context, read
 it again before the step that uses it.
 
@@ -31,7 +33,7 @@ Add what the scan cannot see: the step this conversation just finished and the
 path or URL it reported, the decisions the user stated, and the argument when
 it names a goal. When the branch has an upstream, check for an open PR with the
 host's Git tooling, such as `gh pr view`. Print the tool record with
-`python3 <package>/skills/tool_setup_path.py --show <project>` to learn which
+`python3 <package>/skills/setup-tools/shared/tool_setup_path.py --show <project>` to learn which
 originals are installed and how the host registers them; `none` means no setup
 ran, so take install commands from
 [original skills](../setup-tools/references/upstream-skills.md).
@@ -68,7 +70,7 @@ context window: a new session in the host, or its clear command.
 An idea with no repository under it takes Matt's `grill-me`. A huge, foggy
 effort takes his `wayfinder`, which merges at `to-spec`. When two rows fit and
 the conversation does not settle it, ask one question with the recommended row
-first, as [asking](../ASKING.md) says for a round and for a host without the
+first, as [asking](../setup-tools/shared/ASKING.md) says for a round and for a host without the
 question tool.
 
 ## 3. Answer
